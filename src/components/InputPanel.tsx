@@ -1,14 +1,14 @@
 import { useEffect, useCallback, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { CodeEditor } from './CodeEditor';
 import { GoalSelector } from './GoalSelector';
+import { ExecutionContextSelector } from './ExecutionContextSelector';
 import { QuickConstraints } from './QuickConstraints';
 import { ExampleSelector } from './ExampleSelector';
 import { LimitationAccordions } from './LimitationAccordions';
@@ -37,25 +37,7 @@ const labelSx = {
   mb: 1,
 };
 
-const toggleGroupSx = {
-  mb: 2,
-  '& .MuiToggleButtonGroup-grouped': {
-    fontFamily: "'JetBrains Mono', monospace",
-    fontSize: 12,
-    borderColor: draculaColors.currentLine,
-    color: draculaColors.comment,
-    textTransform: 'none',
-    px: 1.5,
-    '&.Mui-selected': {
-      backgroundColor: draculaColors.currentLine,
-      color: draculaColors.purple,
-      borderColor: draculaColors.purple,
-    },
-    '&:hover': {
-      backgroundColor: 'rgba(255,255,255,0.04)',
-    },
-  },
-};
+const shortcutKey = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? '⌘' : 'Ctrl';
 
 export function InputPanel() {
   const {
@@ -146,10 +128,8 @@ export function InputPanel() {
     setCode(code);
   }, [setCode]);
 
-  const handleExecutionContextChange = (_: unknown, value: ExecutionContext | null) => {
-    if (value !== null) {
-      setExecutionContext(value);
-    }
+  const handleExecutionContextChange = (value: ExecutionContext) => {
+    setExecutionContext(value);
   };
 
   const handleGeneratorToggle = (category: GeneratorCategory) => {
@@ -353,17 +333,7 @@ export function InputPanel() {
 
       {/* Execution Context */}
       <Typography sx={labelSx}>Execution Context</Typography>
-      <ToggleButtonGroup
-        value={state.executionContext}
-        exclusive
-        onChange={handleExecutionContextChange}
-        size="small"
-        sx={toggleGroupSx}
-      >
-        <ToggleButton value="exec">exec (statements)</ToggleButton>
-        <ToggleButton value="eval">eval (expressions)</ToggleButton>
-        <ToggleButton value="bare">bare (no wrapper)</ToggleButton>
-      </ToggleButtonGroup>
+      <ExecutionContextSelector value={state.executionContext} onChange={handleExecutionContextChange} />
 
       {/* Generator Category Toggles */}
       <Typography sx={labelSx}>Generators</Typography>
@@ -401,7 +371,7 @@ export function InputPanel() {
         })}
       </Box>
 
-      <GenerateButton onClick={handleGenerate} label="Generate (Ctrl+Enter)" />
+      <GenerateButton onClick={handleGenerate} label={`Generate (${shortcutKey}Enter)`} />
     </Box>
   );
 }

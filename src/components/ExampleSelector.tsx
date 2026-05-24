@@ -49,8 +49,6 @@ export function ExampleSelector({ onSelect }: ExampleSelectorProps) {
           borderColor: draculaColors.purple,
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: 12,
-          mr: 1,
-          mb: 1,
           '&:hover': {
             borderColor: draculaColors.cyan,
             color: draculaColors.cyan,

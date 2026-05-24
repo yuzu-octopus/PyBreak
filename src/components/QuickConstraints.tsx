@@ -88,7 +88,7 @@ export function QuickConstraints({ limitations, setLimitation }: QuickConstraint
       </Box>
       <TextField
         size="small"
-        placeholder="keyword  ⏎"
+        placeholder="keyword ↩"
         value={keywordInput}
         onChange={e => setKeywordInput(e.target.value)}
         onKeyDown={e => {
@@ -97,7 +97,7 @@ export function QuickConstraints({ limitations, setLimitation }: QuickConstraint
             setKeywordInput('');
           }
         }}
-        sx={{ ...inputSx, mb: 1 }}
+        sx={{ ...inputSx, mt: 1.5, mb: 1 }}
       />
       {l.keywordBlacklist.length > 0 && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
