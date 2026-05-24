@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /** Build the chr()-concatenation form for a string. */
 function methodA(inner: string): string {
@@ -29,6 +30,11 @@ function methodB(inner: string): string {
  * Triple-quoted strings and f-strings are not handled (kept as-is).
  */
 function generate(code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (!limitations.noQuotes) return null;
 
   // Match 'single' and "double" quoted strings, respecting backslash escapes.

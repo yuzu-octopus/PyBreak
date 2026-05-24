@@ -1,11 +1,8 @@
-import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { LimitationState } from '../types';
 import { draculaColors } from '../theme/dracula';
-import { inputSx } from '../styles/inputSx';
 
 interface QuickConstraintsProps {
   limitations: LimitationState;
@@ -34,7 +31,6 @@ const chipInactiveSx = {
 };
 
 export function QuickConstraints({ limitations, setLimitation }: QuickConstraintsProps) {
-  const [keywordInput, setKeywordInput] = useState('');
   const l = limitations;
 
   const hasBuiltins = l.keywordBlacklist.includes('__builtins__');
@@ -86,19 +82,6 @@ export function QuickConstraints({ limitations, setLimitation }: QuickConstraint
           }}
         />
       </Box>
-      <TextField
-        size="small"
-        placeholder="keyword ↩"
-        value={keywordInput}
-        onChange={e => setKeywordInput(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === 'Enter' && keywordInput.trim()) {
-            setLimitation({ keywordBlacklist: [...l.keywordBlacklist, keywordInput.trim()] });
-            setKeywordInput('');
-          }
-        }}
-        sx={{ ...inputSx, mt: 1.5, mb: 1 }}
-      />
       {l.keywordBlacklist.length > 0 && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
           {l.keywordBlacklist.map(kw => (

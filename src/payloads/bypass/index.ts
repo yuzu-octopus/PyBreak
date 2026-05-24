@@ -6,6 +6,10 @@ import { bypassNoDots } from './noDots';
 import { bypassNoLetters } from './noLetters';
 import { bypassNoDigits } from './noDigits';
 import { bypassKeywordBlacklist } from './keywordBlacklist';
+import { bypassExecInput } from './execInput';
+import { bypassDecoratorChain } from './decoratorChain';
+import { bypassHelpPager } from './helpPager';
+import { bypassBreakpoint } from './breakpoint';
 
 export const bypassGenerators: PayloadGenerator[] = [
   bypassNoSpaces,
@@ -15,4 +19,8 @@ export const bypassGenerators: PayloadGenerator[] = [
   bypassNoLetters,
   bypassNoDigits,
   bypassKeywordBlacklist,
+  bypassExecInput,
+  bypassDecoratorChain,
+  bypassHelpPager,
+  bypassBreakpoint,
 ];

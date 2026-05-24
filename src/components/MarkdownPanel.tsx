@@ -144,6 +144,42 @@ function MarkdownComponents(accent: string): Components {
     hr: () => (
       <Divider sx={{ borderColor: draculaColors.currentLine, my: 2 }} />
     ),
+    table: ({ children }) => (
+      <Box sx={{ overflowX: 'auto', width: '100%', mb: 2, border: `1px solid ${draculaColors.currentLine}`, borderRadius: 1 }}>
+        <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', fontFamily: "'JetBrains Mono', monospace" }}>
+          {children}
+        </Box>
+      </Box>
+    ),
+    th: ({ children }) => (
+      <Box
+        component="th"
+        sx={{
+          borderBottom: `2px solid ${draculaColors.comment}`,
+          bgcolor: draculaColors.currentLine,
+          p: 1,
+          fontWeight: 600,
+          textAlign: 'left',
+          color: draculaColors.purple,
+          fontSize: '0.8rem',
+        }}
+      >
+        {children}
+      </Box>
+    ),
+    td: ({ children }) => (
+      <Box
+        component="td"
+        sx={{
+          borderBottom: `1px solid ${draculaColors.currentLine}`,
+          p: 1,
+          fontSize: '0.78rem',
+          color: draculaColors.foreground,
+        }}
+      >
+        {children}
+      </Box>
+    ),
   };
 }
 

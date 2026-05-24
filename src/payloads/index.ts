@@ -6,6 +6,8 @@ import { compositeGenerators } from './composite/index';
 import { advancedGenerators } from './advanced/index';
 import { findGadgetChain } from './finder/index';
 import { GENERATOR_CATEGORIES } from '../types/index';
+import { hasBuiltinCalls } from '../utils/pythonBuiltins';
+import { normalizePythonCode } from '../utils/normalizePythonCode';
 
 export const generators: PayloadGenerator[] = [
   ...encodingGenerators,
@@ -47,13 +49,9 @@ export function generateAll(
     return { results: [], log: [] };
   }
 
-  // Normalize multiline input to single-line Python (e.g., "import os\nos.system('ls')" => "import os; os.system('ls')")
-  const normalized = code
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map(l => l.trim())
-    .filter(Boolean)
-    .join('; ');
+  // Normalize multiline input to one-line Python, handling indented blocks
+  // (for, with, try/except, if/elif/else) and compound statement grammar rules.
+  const normalized = normalizePythonCode(code);
 
   const maxLength = limitations.maxLength;
   const keywordBlacklist = limitations.keywordBlacklist;
@@ -100,11 +98,25 @@ export function generateAll(
   // Step 1b: Run gadget finder if enabled
   if (finderSettings && finderSettings.depth > 0 && enabledCategories.includes('finder')) {
     try {
+      // Map execution context to finder goal type:
+      //   exec/eval/bare → 'execute'   (code execution)
+      //   read_file      → 'file_read'  (file reading gadgets)
+      //   read_env       → 'shell'      (env reading via shell/os gadgets)
+      const goalTypeMap: Record<string, string> = {
+        exec: 'execute',
+        eval: 'execute',
+        bare: 'execute',
+        read_file: 'file_read',
+        read_env: 'shell',
+      };
+      const goalType = goalTypeMap[options?.executionContext ?? 'exec'] ?? 'execute';
+
       const chains = findGadgetChain(normalized, limitations, {
         depth: finderSettings.depth,
         maxResults: finderSettings.maxResults,
         pythonVersion: finderSettings.pythonVersion,
         interactive: options?.interactive ?? false,
+        goalType,
       });
       for (const chain of chains) {
         rawResults.push({
@@ -151,6 +163,12 @@ export function generateAll(
     filtered = filtered.filter(r =>
       !keywordBlacklist.some(kw => r.payload.includes(kw)),
     );
+  }
+
+  // Step 4b: When __builtins__ is in the keyword blacklist, filter payloads
+  // that use bare calls to Python builtin functions
+  if (keywordBlacklist.includes('__builtins__')) {
+    filtered = filtered.filter(r => !hasBuiltinCalls(r.payload));
   }
 
   // Step 5: Filter by bannedRegex (only when non-empty)

@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 export const noQuotesNoDotsGenerator: PayloadGenerator = {
   name: 'noQuotesNoDots',
@@ -9,6 +10,12 @@ export const noQuotesNoDotsGenerator: PayloadGenerator = {
   category: 'composite',
   generate: (code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
     if (!code) return null;
+
+    // Skip if builtins are blocked and user code requires them
+    if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+      return null;
+    }
+
     if (!limitations.noQuotes || !limitations.noDots) return null;
 
     // Encode each character as chr(ordinal) and concatenate with +

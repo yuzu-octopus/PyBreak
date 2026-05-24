@@ -43,7 +43,7 @@ export type { SolverStrategy } from './strategies/types';
 export function findGadgetChain(
   userCode: string,
   limitations: LimitationState,
-  settings: { depth: number; maxResults: number; pythonVersion: string; interactive?: boolean },
+  settings: { depth: number; maxResults: number; pythonVersion: string; interactive?: boolean; goalType?: string },
 ): ChainResult[] {
   const strategies: SolverStrategy[] = [
     new DirectRCEStrategy(),
@@ -52,6 +52,7 @@ export function findGadgetChain(
       depth: settings.depth,
       maxResults: settings.maxResults * 2, // request more for diversity
       pythonVersion: settings.pythonVersion,
+      goalType: settings.goalType ?? 'execute',
     }),
   ];
 

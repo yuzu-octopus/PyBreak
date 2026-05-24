@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Single-dot escape technique (jailCTF 2025 "one"):
@@ -18,8 +19,13 @@ export const singleDotEscapeGenerator: PayloadGenerator = {
     + '[G:=(lambda x,*y: x.__getattribute__(*y)), ...] — uses exactly one dot '
     + 'to bind __getattribute__ and reuses it for all further attribute access.',
   category: 'advanced',
-  generate: (code: string, _limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
+  generate: (code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
     if (!code) return null;
+
+    // Skip if builtins are blocked and user code requires them
+    if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+      return null;
+    }
 
     // Wrap user code in a template that demonstrates the single-dot pattern:
     // the lambda G captures __getattribute__; every dot call becomes G(obj, 'attr')

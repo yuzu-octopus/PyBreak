@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
@@ -33,9 +33,9 @@ function lengthColor(len: number): string {
 export function PayloadCard({ result, onCopy }: PayloadCardProps) {
   const [hovered, setHovered] = useState(false);
 
-  const handleCopy = useCallback(() => {
+  const handleCopy = () => {
     onCopy(result.payload);
-  }, [result.payload, onCopy]);
+  };
 
   return (
     <Card

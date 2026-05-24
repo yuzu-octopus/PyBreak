@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Build an expression that evaluates to digit `d` using only
@@ -21,6 +22,11 @@ function buildDigit(d: number): string {
 }
 
 function generate(code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (!limitations.noDigits) return null;
 
   const payload = code.replace(/\d/g, (digit) => buildDigit(Number(digit)));

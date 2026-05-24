@@ -1,6 +1,7 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
 import { escapePyString } from '../../utils/escapePyString';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Decorator call bypass for jails that ban parentheses ().
@@ -23,6 +24,11 @@ export const decoratorCallBypassGenerator: PayloadGenerator = {
   category: 'advanced',
   generate: (code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
     if (!code) return null;
+
+    // Skip if builtins are blocked and user code requires them
+    if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+      return null;
+    }
 
     const escaped = escapePyString(code);
     const payload = `@exec\n@lambda _: '${escaped}'\nclass X:pass`;

@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Walrus operator (:=) AST bypass for jails that filter = (assignment).
@@ -26,8 +27,13 @@ export const walrusASTBypassGenerator: PayloadGenerator = {
     + 'transforms a = b to [a := b] so assignments happen in expression context, '
     + 'sidestepping AST-level filters on standalone assignment statements.',
   category: 'advanced',
-  generate: (code: string, _limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
+  generate: (code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null => {
     if (!code) return null;
+
+    // Skip if builtins are blocked and user code requires them
+    if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+      return null;
+    }
 
     return {
       payload: transformToWalrus(code),

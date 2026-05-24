@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Replace dot-attribute access with bracket indexing, which avoids `.`.
@@ -18,6 +19,11 @@ import type { GeneratorOptions, PayloadGenerator } from '../types';
  * transformed.  These are rare in pyjail payloads.
  */
 function generate(code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (!limitations.noDots) return null;
 
   // Replace .identifier with ['identifier'].  The lookbehind excludes

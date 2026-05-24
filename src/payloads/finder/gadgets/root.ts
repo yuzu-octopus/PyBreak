@@ -89,15 +89,6 @@ export const rootGadgets: Gadget[] = [
     template: '().__class__',
     priority: 3,
   },
-  {
-    id: 'root_type_from_tuple',
-    description: '().__class__.__class__ — get type metaclass (shortcut)',
-    produces: 'type_obj',
-    requires: {},
-    template: '().__class__.__class__',
-    priority: 4,
-  },
-
   // === Additional primitive gadgets ===
   {
     id: 'root_tuple_doc',

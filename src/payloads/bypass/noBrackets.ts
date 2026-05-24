@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Replace square-bracket indexing with `.__getitem__()` calls.
@@ -15,6 +16,11 @@ import type { GeneratorOptions, PayloadGenerator } from '../types';
  *   - Does not handle nested brackets inside the index expression.
  */
 function generate(code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (!limitations.noBrackets) return null;
 
   // Match [ expression-without-brackets ] and replace with .__getitem__(expr)

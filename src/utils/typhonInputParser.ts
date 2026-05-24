@@ -41,6 +41,17 @@ function splitPairs(input: string): string[] {
 
   for (let i = 0; i < input.length; i++) {
     const ch = input[i];
+
+    // If inside a string, a backslash escapes the next character
+    if (ch === '\\' && (inSingle || inDouble)) {
+      current += ch;
+      if (i + 1 < input.length) {
+        i++;
+        current += input[i];
+      }
+      continue;
+    }
+
     if (ch === "'" && !inDouble) inSingle = !inSingle;
     else if (ch === '"' && !inSingle) inDouble = !inDouble;
     else if (!inSingle && !inDouble) {
@@ -73,10 +84,11 @@ function parseValue(raw: string): unknown {
   // Number (integer)
   if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
 
-  // Quoted string
+  // Quoted string (with unescaping of backslash-escaped quotes)
   if ((trimmed.startsWith("'") && trimmed.endsWith("'")) ||
       (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
-    return trimmed.slice(1, -1);
+    const inner = trimmed.slice(1, -1);
+    return inner.replace(/\\(["'])/g, '$1');
   }
 
   // Array: [item1, item2, ...]
@@ -89,11 +101,11 @@ function parseValue(raw: string): unknown {
       return eqIdx >= 0 ? p.slice(eqIdx + 1).trim() : p;
     });
     return items.map(item => {
-      // Try to unquote each item
+      // Try to unquote each item (with unescaping of backslash-escaped quotes)
       const i = item.trim();
       if ((i.startsWith("'") && i.endsWith("'")) ||
           (i.startsWith('"') && i.endsWith('"'))) {
-        return i.slice(1, -1);
+        return i.slice(1, -1).replace(/\\(["'])/g, '$1');
       }
       return i;
     });

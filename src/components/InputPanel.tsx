@@ -65,6 +65,7 @@ export function InputPanel() {
         target: state.target,
         executionContext: state.executionContext,
         enabledGenerators: state.enabledGenerators,
+        interactive: state.limitations.interactive,
       },
     );
     setResults(results);

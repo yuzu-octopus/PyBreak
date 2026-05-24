@@ -23,11 +23,13 @@ export class GadgetResolverStrategy implements SolverStrategy {
   private depth: number;
   private maxResults: number;
   private pythonVersion: string;
+  private goalType: string;
 
-  constructor(settings?: { depth?: number; maxResults?: number; pythonVersion?: string }) {
+  constructor(settings?: { depth?: number; maxResults?: number; pythonVersion?: string; goalType?: string }) {
     this.depth = settings?.depth ?? 5;
     this.maxResults = settings?.maxResults ?? 10;
     this.pythonVersion = settings?.pythonVersion ?? '3.11';
+    this.goalType = settings?.goalType ?? 'execute';
   }
 
   solve(code: string, limitations: LimitationState): ChainResult[] {
@@ -37,7 +39,7 @@ export class GadgetResolverStrategy implements SolverStrategy {
     const resolver = new ChainResolver(registry);
 
     const chains = resolver.resolve({
-      goalType: 'execute',
+      goalType: this.goalType,
       userCode: code,
       limitations,
       depth: 0,

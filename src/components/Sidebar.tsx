@@ -115,13 +115,13 @@ export function Sidebar() {
           onClick={() => setViewMode('how-to-use')}
           sx={activeSx(state.viewMode === 'how-to-use')}
         >
-          <HelpOutlined sx={{ color: draculaColors.cyan, mr: 1.5, fontSize: '1.1rem' }} />
+          <HelpOutlined sx={{ color: draculaColors.green, mr: 1.5, fontSize: '1.1rem' }} />
           <ListItemText
             primary="How to Use"
             slotProps={{
               primary: {
                 sx: {
-                  color: state.viewMode === 'how-to-use' ? draculaColors.cyan : draculaColors.foreground,
+                  color: state.viewMode === 'how-to-use' ? draculaColors.green : draculaColors.foreground,
                   fontWeight: 600,
                   fontSize: '0.85rem',
                 },

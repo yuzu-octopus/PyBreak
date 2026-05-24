@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Encode a string as octal escape sequences inside an exec() call.
@@ -18,6 +19,11 @@ import type { GeneratorOptions, PayloadGenerator } from '../types';
  *            contained single quotes they'd be escaped as \047)
  */
 function generate(code: string, limitations: LimitationState, options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist?.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (!limitations.noLetters) return null;
 
   const encoded = [...code]

@@ -29,6 +29,7 @@ pnpm-debug.log*
 
 # Test artifacts
 test-results/
+tests/
 scripts/
 scripts/test-results/*.json
 scripts/test-results/templates/

@@ -1,5 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
+import { codeUsesBuiltins } from '../../utils/pythonBuiltins';
 
 /**
  * Split each blacklisted keyword with a string-concatenation seam so the
@@ -16,6 +17,11 @@ import type { GeneratorOptions, PayloadGenerator } from '../types';
  * getattr / string-based access).
  */
 function generate(code: string, limitations: LimitationState, _options?: GeneratorOptions): PayloadResult | null {
+  // Skip if builtins are blocked and user code requires them
+  if (limitations.keywordBlacklist.includes('__builtins__') && codeUsesBuiltins(code)) {
+    return null;
+  }
+
   if (limitations.keywordBlacklist.length === 0) return null;
 
   // Sort longer keywords first so a partial-substring match doesn't

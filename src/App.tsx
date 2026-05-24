@@ -24,9 +24,7 @@ function AppShell() {
   });
 
   const { state, clearNotification } = useAppContext();
-  const isGenerator = state.viewMode === 'generator';
-  const isSettings = state.viewMode === 'settings';
-  const centerFlex = isSettings ? '0 0 380px' : 'none';
+  const isResizableLeft = state.viewMode === 'generator' || state.viewMode === 'settings';
 
   function renderCenter() {
     switch (state.viewMode) {
@@ -39,47 +37,49 @@ function AppShell() {
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: draculaColors.background }}>
-      <Sidebar />
-      <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
-        <Box
-          sx={{
-            width: isGenerator ? leftWidth : 'auto',
-            flex: isGenerator ? 'none' : centerFlex,
-            minWidth: 0,
-            overflow: 'auto',
-            borderRight: `1px solid ${draculaColors.currentLine}`,
-          }}
-        >
-          <ErrorBoundary>
-            {renderCenter()}
-          </ErrorBoundary>
-        </Box>
-        {isGenerator && (
+      <ErrorBoundary>
+        <Sidebar />
+        <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
           <Box
-            onMouseDown={onMouseDown}
             sx={{
-              width: 4,
-              cursor: 'col-resize',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              flexShrink: 0,
-              '&::after': {
-                content: '""',
-                display: 'block',
-                width: 1,
-                height: '100%',
-                backgroundColor: draculaColors.comment,
-                transition: 'background-color 0.15s',
-              },
-              '&:hover::after': { backgroundColor: draculaColors.purple },
+              width: isResizableLeft ? leftWidth : '100%',
+              flex: isResizableLeft ? 'none' : 1,
+              minWidth: 0,
+              overflow: 'auto',
+              borderRight: isResizableLeft ? `1px solid ${draculaColors.currentLine}` : 'none',
             }}
-          />
-        )}
-        <Box sx={{ flex: 1, overflow: 'auto' }}>
-          <OutputPanel />
+          >
+            {renderCenter()}
+          </Box>
+          {isResizableLeft && (
+            <Box
+              onMouseDown={onMouseDown}
+              sx={{
+                width: 4,
+                cursor: 'col-resize',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                flexShrink: 0,
+                '&::after': {
+                  content: '""',
+                  display: 'block',
+                  width: 1,
+                  height: '100%',
+                  backgroundColor: draculaColors.comment,
+                  transition: 'background-color 0.15s',
+                },
+                '&:hover::after': { backgroundColor: draculaColors.purple },
+              }}
+            />
+          )}
+          {isResizableLeft && (
+            <Box sx={{ flex: 1, overflow: 'auto' }}>
+              <OutputPanel />
+            </Box>
+          )}
         </Box>
-      </Box>
+      </ErrorBoundary>
       <Snackbar
         key={state.notification?.id}
         open={!!state.notification}
