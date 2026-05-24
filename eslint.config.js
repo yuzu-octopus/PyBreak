@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['docs', 'eslint.config.js'], name: 'global ignores' },
+  { ignores: ['docs'], name: 'global ignores' },
   {
     name: 'typescript rules',
     extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],
@@ -26,6 +26,7 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
 );

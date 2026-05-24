@@ -1,5 +1,10 @@
 import { useCallback } from 'react';
-import Editor from 'react-simple-code-editor';
+import _EditorModule from 'react-simple-code-editor';
+
+// Vite 8 consistent CJS interop: for CJS packages without __esModule,
+// the default import is module.exports (object), not module.exports.default.
+// Unwrap the actual component from the wrapper object.
+const Editor = (_EditorModule as unknown as Record<string, unknown>).default as typeof _EditorModule;
 import hljs from 'highlight.js/lib/core';
 import python from 'highlight.js/lib/languages/python';
 import Box from '@mui/material/Box';

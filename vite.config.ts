@@ -6,7 +6,7 @@ export default defineConfig({
   base: '/PyBreak/',
   build: {
     outDir: 'docs',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         entryFileNames: 'assets/index.js',
         chunkFileNames: 'assets/[name]-[hash].js',

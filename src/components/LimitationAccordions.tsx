@@ -147,6 +147,14 @@ export function LimitationAccordions() {
           onChange={e => setLimitation({ allowedChars: e.target.value })}
           sx={inputSx}
         />
+        <Typography sx={{ ...descSx, mt: 1.5 }}>Blocked regex pattern</Typography>
+        <TextField
+          size="small"
+          placeholder="e.g., __.*__"
+          value={l.bannedRegex}
+          onChange={e => setLimitation({ bannedRegex: e.target.value })}
+          sx={inputSx}
+        />
       </Section>
 
       <Section title="Limits">

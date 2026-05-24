@@ -6,9 +6,10 @@ import { draculaColors } from '../theme/dracula';
 interface GenerateButtonProps {
   onClick: () => void;
   disabled?: boolean;
+  label?: string;
 }
 
-export function GenerateButton({ onClick, disabled }: GenerateButtonProps) {
+export function GenerateButton({ onClick, disabled, label = 'Generate' }: GenerateButtonProps) {
   return (
     <Box sx={{ mt: 2, mb: 1 }}>
       <Button
@@ -32,7 +33,7 @@ export function GenerateButton({ onClick, disabled }: GenerateButtonProps) {
           },
         }}
       >
-        Generate
+        {label}
       </Button>
     </Box>
   );

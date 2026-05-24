@@ -1,0 +1,44 @@
+import type { LimitationState, PayloadResult } from '../../types';
+import type { GeneratorOptions, PayloadGenerator } from '../types';
+
+function generate(code: string, limitations: LimitationState, options?: GeneratorOptions): PayloadResult | null {
+  if (limitations.noQuotes || limitations.noBrackets) {
+    return null;
+  }
+
+  const ctx = options?.executionContext ?? 'exec';
+  let payload: string;
+
+  if (ctx === 'bare') {
+    payload = code;
+  } else {
+    const escaped = Array.from(code)
+      .map((ch) => {
+        const cp = ch.codePointAt(0)!;
+        return `\\u${cp.toString(16).padStart(4, '0')}`;
+      })
+      .join('');
+    if (ctx === 'exec') {
+      payload = `exec('${escaped}')`;
+    } else {
+      payload = `'${escaped}'`;
+    }
+  }
+
+  if (limitations.maxLength > 0 && payload.length > limitations.maxLength) {
+    return null;
+  }
+
+  return {
+    payload,
+    technique: 'Unicode Escape',
+    category: 'encoding',
+  };
+}
+
+export const encodingUnicodeEscape: PayloadGenerator = {
+  name: 'encodingUnicodeEscape',
+  description: 'Unicode-escape the code with exec() wrapper',
+  category: 'encoding',
+  generate,
+};

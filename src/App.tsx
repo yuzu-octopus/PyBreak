@@ -7,6 +7,8 @@ import { AppProvider } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InputPanel } from './components/InputPanel';
 import { OutputPanel } from './components/OutputPanel';
+import { Sidebar } from './components/Sidebar';
+import { SettingsPanel } from './components/SettingsPanel';
 import { useDragResize } from './hooks/useDragResize';
 import { useAppContext } from './hooks/useAppContext';
 
@@ -20,36 +22,50 @@ function AppShell() {
   });
 
   const { state, clearNotification } = useAppContext();
+  const isSettings = state.viewMode === 'settings';
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: draculaColors.background }}>
-      <Box sx={{ width: leftWidth, minWidth: 0, overflow: 'auto', borderRight: `1px solid ${draculaColors.currentLine}` }}>
-        <ErrorBoundary>
-          <InputPanel />
-        </ErrorBoundary>
-      </Box>
-      <Box
-        onMouseDown={onMouseDown}
-        sx={{
-          width: 4,
-          cursor: 'col-resize',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          flexShrink: 0,
-          '&::after': {
-            content: '""',
-            display: 'block',
-            width: 1,
-            height: '100%',
-            backgroundColor: draculaColors.comment,
-            transition: 'background-color 0.15s',
-          },
-          '&:hover::after': { backgroundColor: draculaColors.purple },
-        }}
-      />
-      <Box sx={{ flex: 1, overflow: 'auto' }}>
-        <OutputPanel />
+      <Sidebar />
+      <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
+        <Box
+          sx={{
+            width: isSettings ? 'auto' : leftWidth,
+            flex: isSettings ? '0 0 380px' : 'none',
+            minWidth: 0,
+            overflow: 'auto',
+            borderRight: `1px solid ${draculaColors.currentLine}`,
+          }}
+        >
+          <ErrorBoundary>
+            {isSettings ? <SettingsPanel /> : <InputPanel />}
+          </ErrorBoundary>
+        </Box>
+        {!isSettings && (
+          <Box
+            onMouseDown={onMouseDown}
+            sx={{
+              width: 4,
+              cursor: 'col-resize',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              flexShrink: 0,
+              '&::after': {
+                content: '""',
+                display: 'block',
+                width: 1,
+                height: '100%',
+                backgroundColor: draculaColors.comment,
+                transition: 'background-color 0.15s',
+              },
+              '&:hover::after': { backgroundColor: draculaColors.purple },
+            }}
+          />
+        )}
+        <Box sx={{ flex: 1, overflow: 'auto' }}>
+          <OutputPanel />
+        </Box>
       </Box>
       <Snackbar
         key={state.notification?.id}
@@ -67,6 +83,7 @@ function AppShell() {
               border: `1px solid ${
                 state.notification?.severity === 'success' ? draculaColors.green :
                 state.notification?.severity === 'error' ? draculaColors.red :
+                state.notification?.severity === 'warning' ? draculaColors.orange :
                 draculaColors.cyan
               }`,
             },
