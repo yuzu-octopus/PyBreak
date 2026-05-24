@@ -1,5 +1,6 @@
 import type { LimitationState } from '../../types/index';
 import type { ChainResult, Technique } from './types';
+import { utf8ToBase64 } from '../../utils/base64';
 
 export function applyTechniques(payload: string, limitations: LimitationState): string {
   let result = payload;
@@ -27,15 +28,6 @@ function replaceStringLiterals(payload: string): string {
   });
 
   return result;
-}
-
-function utf8ToBase64(str: string): string {
-  const bytes = new TextEncoder().encode(str);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
 }
 
 function buildFullwidthMap(): Record<string, string> {

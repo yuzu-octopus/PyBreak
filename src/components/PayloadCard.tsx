@@ -15,27 +15,27 @@ interface PayloadCardProps {
   onCopy: (payload: string) => void;
 }
 
+const categoryColors: Record<GeneratorCategory, string> = {
+  encoding: draculaColors.cyan,
+  bypass: draculaColors.green,
+  composite: draculaColors.purple,
+  advanced: draculaColors.orange,
+  finder: draculaColors.pink,
+};
+
+function lengthColor(len: number): string {
+  if (len < 50) return draculaColors.green;
+  if (len < 200) return draculaColors.yellow;
+  if (len < 500) return draculaColors.orange;
+  return draculaColors.red;
+}
+
 export function PayloadCard({ result, onCopy }: PayloadCardProps) {
   const [hovered, setHovered] = useState(false);
 
   const handleCopy = useCallback(() => {
     onCopy(result.payload);
   }, [result.payload, onCopy]);
-
-  const categoryColors: Record<GeneratorCategory, string> = {
-    encoding: draculaColors.cyan,
-    bypass: draculaColors.green,
-    composite: draculaColors.purple,
-    advanced: draculaColors.orange,
-    finder: draculaColors.pink,
-  };
-
-  function lengthColor(len: number): string {
-    if (len < 50) return draculaColors.green;
-    if (len < 200) return draculaColors.yellow;
-    if (len < 500) return draculaColors.orange;
-    return draculaColors.red;
-  }
 
   return (
     <Card

@@ -1,7 +1,7 @@
 export type GoalType = 'exec' | 'read_file' | 'read_env';
 export type ExecutionContext = 'exec' | 'eval' | 'bare';
 export type GeneratorCategory = 'encoding' | 'bypass' | 'composite' | 'advanced' | 'finder';
-export type ViewMode = 'generator' | 'settings';
+export type ViewMode = 'generator' | 'settings' | 'how-to-use' | 'references';
 
 export interface Preset {
   name: string;
@@ -23,7 +23,7 @@ export const PRESETS: Preset[] = [
   },
   {
     name: 'No Builtins',
-    description: 'No letters, no digits, block __builtins__',
+    description: 'Block __builtins__ keyword (configure additional restrictions using the switches below)',
     limitations: { noLetters: false, noDigits: false, keywordBlacklist: ['__builtins__'] },
     goalType: 'exec',
     executionContext: 'exec',
@@ -75,6 +75,8 @@ export interface LimitationState {
   maxLength: number;
   custom: string;
   bannedRegex: string;
+  interactive: boolean;
+  allowUnicode: boolean;
 }
 
 export interface PayloadResult {
@@ -139,4 +141,6 @@ export const defaultLimitations: LimitationState = {
   maxLength: 0,
   custom: '',
   bannedRegex: '',
+  interactive: false,
+  allowUnicode: false,
 };

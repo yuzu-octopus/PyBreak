@@ -11,13 +11,15 @@ import {
 import {
   Code,
   Tune,
+  HelpOutlined,
+  BookmarkBorder,
   DeleteSweep,
   ContentCopy,
 } from '@mui/icons-material';
 import { draculaColors } from '../theme/dracula';
 import { useAppContext } from '../hooks/useAppContext';
 
-export const drawerWidth = 220;
+const drawerWidth = 220;
 
 export function Sidebar() {
   const { state, setViewMode, setResults, showNotification } = useAppContext();
@@ -113,6 +115,44 @@ export function Sidebar() {
               primary: {
                 sx: {
                   color: state.viewMode === 'settings' ? draculaColors.orange : draculaColors.foreground,
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                },
+              },
+            }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          onClick={() => setViewMode('how-to-use')}
+          sx={activeSx(state.viewMode === 'how-to-use')}
+        >
+          <HelpOutlined sx={{ color: draculaColors.cyan, mr: 1.5, fontSize: '1.1rem' }} />
+          <ListItemText
+            primary="How to Use"
+            slotProps={{
+              primary: {
+                sx: {
+                  color: state.viewMode === 'how-to-use' ? draculaColors.cyan : draculaColors.foreground,
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                },
+              },
+            }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          onClick={() => setViewMode('references')}
+          sx={activeSx(state.viewMode === 'references')}
+        >
+          <BookmarkBorder sx={{ color: draculaColors.purple, mr: 1.5, fontSize: '1.1rem' }} />
+          <ListItemText
+            primary="References"
+            slotProps={{
+              primary: {
+                sx: {
+                  color: state.viewMode === 'references' ? draculaColors.purple : draculaColors.foreground,
                   fontWeight: 600,
                   fontSize: '0.85rem',
                 },

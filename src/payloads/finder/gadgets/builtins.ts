@@ -59,8 +59,50 @@ const subclassWalkVariants: Gadget[] = [
 
   // Upper range (_sitebuiltins, etc.)
   makeSubclassWalkGadget(170, 4),
+  makeSubclassWalkGadget(175, 4, undefined, undefined,
+    'subclass walk at index 175 (_sitebuiltins range)'),
+  makeSubclassWalkGadget(180, 4, undefined, undefined,
+    'subclass walk via _sitebuiltins._Helper at index 180'),
+  makeSubclassWalkGadget(185, 4),
+  makeSubclassWalkGadget(190, 4),
   makeSubclassWalkGadget(195, 4),
+  makeSubclassWalkGadget(200, 4),
+  makeSubclassWalkGadget(210, 4),
   makeSubclassWalkGadget(220, 4),
+  makeSubclassWalkGadget(225, 4),
+  makeSubclassWalkGadget(230, 4),
+  makeSubclassWalkGadget(240, 4),
+];
+
+// ---------------------------------------------------------------------------
+// Additional subclass walk variants to expand coverage
+// ---------------------------------------------------------------------------
+const subclassWalkVariantsExtra: Gadget[] = [
+  // warnings.catch_warnings range (more indices)
+  makeSubclassWalkGadget(62, 4, undefined, undefined,
+    'subclass walk to warnings.catch_warnings at index 62'),
+  makeSubclassWalkGadget(65, 4),
+  makeSubclassWalkGadget(70, 4),
+  makeSubclassWalkGadget(75, 4),
+
+  // Mid-range (FileLoader, IncrementalDecoder)
+  makeSubclassWalkGadget(85, 4),
+  makeSubclassWalkGadget(90, 4),
+  makeSubclassWalkGadget(100, 4),
+  makeSubclassWalkGadget(110, 4),
+  makeSubclassWalkGadget(115, 4),
+  makeSubclassWalkGadget(120, 4),
+  makeSubclassWalkGadget(125, 4),
+
+  // os._wrap_close range — more coverage
+  makeSubclassWalkGadget(135, 3,
+    undefined, undefined,
+    'subclass walk to os._wrap_close at index 135'),
+  makeSubclassWalkGadget(140, 3),
+  makeSubclassWalkGadget(145, 3),
+  makeSubclassWalkGadget(150, 3),
+  makeSubclassWalkGadget(165, 3, undefined, undefined,
+    'subclass walk to os._wrap_close at index 165'),
 ];
 
 // ---------------------------------------------------------------------------
@@ -138,8 +180,85 @@ export const builtinsGadgets: Gadget[] = [
     priority: 4,
   },
 
+  // === Additional self-contained builtins (no deps) ===
+  {
+    id: 'builtins_ord_self',
+    description: 'ord.__self__.__dict__ — builtins dict via ord function',
+    produces: 'builtins',
+    requires: {},
+    template: 'ord.__self__.__dict__',
+    priority: 3,
+  },
+  {
+    id: 'builtins_chr_self',
+    description: 'chr.__self__.__dict__ — builtins dict via chr function',
+    produces: 'builtins',
+    requires: {},
+    template: 'chr.__self__.__dict__',
+    priority: 3,
+  },
+  {
+    id: 'builtins_repr_self',
+    description: 'repr.__self__.__dict__ — builtins dict via repr function',
+    produces: 'builtins',
+    requires: {},
+    template: 'repr.__self__.__dict__',
+    priority: 3,
+  },
+  {
+    id: 'builtins_max_self',
+    description: 'max.__self__.__dict__ — builtins dict via max function',
+    produces: 'builtins',
+    requires: {},
+    template: 'max.__self__.__dict__',
+    priority: 3,
+  },
+  {
+    id: 'builtins_abs_self',
+    description: 'abs.__self__.__dict__ — builtins dict via abs function',
+    produces: 'builtins',
+    requires: {},
+    template: 'abs.__self__.__dict__',
+    priority: 4,
+  },
+  {
+    id: 'builtins_hex_self',
+    description: 'hex.__self__.__dict__ — builtins dict via hex function',
+    produces: 'builtins',
+    requires: {},
+    template: 'hex.__self__.__dict__',
+    priority: 4,
+  },
+  {
+    id: 'builtins_oct_self',
+    description: 'oct.__self__.__dict__ — builtins dict via oct function',
+    produces: 'builtins',
+    requires: {},
+    template: 'oct.__self__.__dict__',
+    priority: 4,
+  },
+  {
+    id: 'builtins_min_self',
+    description: 'min.__self__.__dict__ — builtins dict via min function',
+    produces: 'builtins',
+    requires: {},
+    template: 'min.__self__.__dict__',
+    priority: 4,
+  },
+  {
+    id: 'builtins_sum_self',
+    description: 'sum.__self__.__dict__ — builtins dict via sum function',
+    produces: 'builtins',
+    requires: {},
+    template: 'sum.__self__.__dict__',
+    priority: 4,
+  },
+
   // === Subclass walk (requires class_obj) ===
   ...subclassWalkVariants,
+
+  // === Additional subclass walk variants ===
+  ...subclassWalkVariantsExtra,
 
   // === type.__subclasses__ (requires type_obj) ===
   {
@@ -163,5 +282,38 @@ export const builtinsGadgets: Gadget[] = [
     template:
       "{type}.__subclasses__({type})[0].__init__.__globals__['__builtins__']",
     priority: 6,
+  },
+  {
+    id: 'builtins_type_subclasses_last',
+    description:
+      '{type}.__subclasses__({type})[-1].__init__.__globals__[\'__builtins__\']'
+      + ' — type subclass walk via last subclass __init__',
+    produces: 'builtins',
+    requires: { type: 'type_obj' },
+    template:
+      "{type}.__subclasses__({type})[-1].__init__.__globals__['__builtins__']",
+    priority: 6,
+  },
+  {
+    id: 'builtins_type_subclasses_second',
+    description:
+      '{type}.__subclasses__({type})[1].__init__.__globals__[\'__builtins__\']'
+      + ' — type subclass walk via second subclass __init__',
+    produces: 'builtins',
+    requires: { type: 'type_obj' },
+    template:
+      "{type}.__subclasses__({type})[1].__init__.__globals__['__builtins__']",
+    priority: 7,
+  },
+  {
+    id: 'builtins_type_subclasses_third',
+    description:
+      '{type}.__subclasses__({type})[2].__init__.__globals__[\'__builtins__\']'
+      + ' — type subclass walk via third subclass __init__',
+    produces: 'builtins',
+    requires: { type: 'type_obj' },
+    template:
+      "{type}.__subclasses__({type})[2].__init__.__globals__['__builtins__']",
+    priority: 7,
   },
 ];

@@ -18,6 +18,7 @@ interface GenerateAllOptions {
   target?: string;
   executionContext?: ExecutionContext;
   enabledGenerators?: GeneratorCategory[];
+  interactive?: boolean;
 }
 
 function charSetFilter(payload: string, allowedChars: string): boolean {
@@ -95,6 +96,7 @@ export function generateAll(
         depth: finderSettings.depth,
         maxResults: finderSettings.maxResults,
         pythonVersion: finderSettings.pythonVersion,
+        interactive: options?.interactive ?? false,
       });
       for (const chain of chains) {
         rawResults.push({

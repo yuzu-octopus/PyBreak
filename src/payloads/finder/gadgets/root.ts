@@ -97,4 +97,30 @@ export const rootGadgets: Gadget[] = [
     template: '().__class__.__class__',
     priority: 4,
   },
+
+  // === Additional primitive gadgets ===
+  {
+    id: 'root_tuple_doc',
+    description: '().__doc__ — tuple docstring (string primitive)',
+    produces: 'primitive',
+    requires: {},
+    template: '().__doc__',
+    priority: 3,
+  },
+  {
+    id: 'root_tuple_class_name',
+    description: '().__class__.__name__ — class name string primitive',
+    produces: 'primitive',
+    requires: {},
+    template: '().__class__.__name__',
+    priority: 4,
+  },
+  {
+    id: 'root_tuple_dir',
+    description: '().__dir__() — dir listing of tuple (list primitive)',
+    produces: 'primitive',
+    requires: {},
+    template: '().__dir__()',
+    priority: 5,
+  },
 ];

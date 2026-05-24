@@ -1,18 +1,6 @@
 import type { LimitationState, PayloadResult } from '../../types';
 import type { GeneratorOptions, PayloadGenerator } from '../types';
-
-/**
- * Escape a string for use as a single-quoted Python string literal.
- * Handles backslashes, quotes, and common whitespace escapes.
- */
-function escapePyString(s: string): string {
-  return s
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '\\r')
-    .replace(/\t/g, '\\t');
-}
+import { escapePyString } from '../../utils/escapePyString';
 
 /**
  * Decorator call bypass for jails that ban parentheses ().

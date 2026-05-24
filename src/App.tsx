@@ -9,6 +9,8 @@ import { InputPanel } from './components/InputPanel';
 import { OutputPanel } from './components/OutputPanel';
 import { Sidebar } from './components/Sidebar';
 import { SettingsPanel } from './components/SettingsPanel';
+import { HowToUsePanel } from './components/HowToUsePanel';
+import { ReferencesPanel } from './components/ReferencesPanel';
 import { useDragResize } from './hooks/useDragResize';
 import { useAppContext } from './hooks/useAppContext';
 
@@ -22,7 +24,18 @@ function AppShell() {
   });
 
   const { state, clearNotification } = useAppContext();
+  const isGenerator = state.viewMode === 'generator';
   const isSettings = state.viewMode === 'settings';
+  const centerFlex = isSettings ? '0 0 380px' : 'none';
+
+  function renderCenter() {
+    switch (state.viewMode) {
+      case 'settings': return <SettingsPanel />;
+      case 'how-to-use': return <HowToUsePanel />;
+      case 'references': return <ReferencesPanel />;
+      default: return <InputPanel />;
+    }
+  }
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: draculaColors.background }}>
@@ -30,18 +43,18 @@ function AppShell() {
       <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
         <Box
           sx={{
-            width: isSettings ? 'auto' : leftWidth,
-            flex: isSettings ? '0 0 380px' : 'none',
+            width: isGenerator ? leftWidth : 'auto',
+            flex: isGenerator ? 'none' : centerFlex,
             minWidth: 0,
             overflow: 'auto',
             borderRight: `1px solid ${draculaColors.currentLine}`,
           }}
         >
           <ErrorBoundary>
-            {isSettings ? <SettingsPanel /> : <InputPanel />}
+            {renderCenter()}
           </ErrorBoundary>
         </Box>
-        {!isSettings && (
+        {isGenerator && (
           <Box
             onMouseDown={onMouseDown}
             sx={{

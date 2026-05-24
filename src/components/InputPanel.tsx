@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -14,7 +14,13 @@ import { inputSx } from '../styles/inputSx';
 import { useAppContext } from '../hooks/useAppContext';
 import { generateAll } from '../payloads/index';
 import { PRESETS, GENERATOR_CATEGORIES, defaultLimitations } from '../types/index';
-import type { GoalType, ExecutionContext, GeneratorCategory, AppState, LimitationState, Preset } from '../types';
+import type { GoalType, ExecutionContext, GeneratorCategory } from '../types';
+import { parseTyphonInput } from '../utils/typhonInputParser';
+import { matchesPreset } from '../utils/presetMatcher';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const headingSx = {
   color: draculaColors.purple,
@@ -52,34 +58,15 @@ const toggleGroupSx = {
   },
 };
 
-function matchesPreset(state: AppState, preset: Preset): boolean {
-  if (preset.goalType && preset.goalType !== state.goalType) return false;
-  if (preset.executionContext && preset.executionContext !== state.executionContext) return false;
-
-  const l = state.limitations;
-  const p = preset.limitations;
-  const fields: (keyof LimitationState)[] = [
-    'noSpaces', 'noQuotes', 'noBrackets', 'noDots',
-    'noLetters', 'noDigits', 'keywordBlacklist', 'allowedChars',
-    'maxLength', 'custom', 'bannedRegex',
-  ];
-
-  for (const field of fields) {
-    if (field in p) {
-      if (JSON.stringify(p[field]) !== JSON.stringify(l[field])) return false;
-    } else if (JSON.stringify(l[field]) !== JSON.stringify(defaultLimitations[field])) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
 export function InputPanel() {
   const {
     state, setResults, setGeneratorLog, showNotification,
     setGoalType, setTarget, setExecutionContext, setEnabledGenerators, setLimitation,
+    setFinderSettings,
   } = useAppContext();
+
+  const [typhonInput, setTyphonInput] = useState('');
+  const [parseErrors, setParseErrors] = useState<string[]>([]);
 
   const handleGenerate = useCallback(() => {
     if (!state.intendedCode.trim()) {
@@ -169,6 +156,35 @@ export function InputPanel() {
 
   const targetLabel = state.goalType === 'read_file' ? 'File path' : 'Environment variable';
   const targetPlaceholder = state.goalType === 'read_file' ? '/path/to/flag.txt' : 'PATH, FLAG, etc.';
+
+  const parseAndApply = useCallback(() => {
+    const result = parseTyphonInput(typhonInput);
+    setParseErrors(result.errors);
+
+    if (Object.keys(result.limitations).length > 0) {
+      setLimitation(result.limitations);
+    }
+
+    if (Object.keys(result.finderSettings).length > 0) {
+      setFinderSettings(result.finderSettings);
+    }
+  }, [typhonInput, setLimitation, setFinderSettings]);
+
+  const accordionSx = {
+    backgroundColor: 'transparent',
+    border: `1px solid ${draculaColors.currentLine}`,
+    borderRadius: '4px',
+    mb: 2,
+    '&:before': { display: 'none' },
+    '& .MuiAccordionSummary-root': {
+      minHeight: '36px',
+      '&.Mui-expanded': { minHeight: '36px' },
+    },
+    '& .MuiAccordionSummary-content': {
+      my: 0.75,
+      '&.Mui-expanded': { my: 0.75 },
+    },
+  };
 
   return (
     <Box sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
@@ -280,6 +296,57 @@ export function InputPanel() {
 
       <CodeEditor />
       <LimitationAccordions />
+
+      {/* Typhon-style Input */}
+      <Accordion sx={accordionSx} defaultExpanded={false}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: draculaColors.comment, fontSize: 20 }} />}>
+          <Typography sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 14, color: draculaColors.cyan }}>
+            Advanced (Typhon-style)
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails sx={{ px: 2, pb: 2, pt: 0 }}>
+          <Typography sx={{ color: draculaColors.comment, fontFamily: '"JetBrains Mono", monospace', fontSize: 12, mb: 1 }}>
+            Paste Typhon parameter syntax to set limitations
+          </Typography>
+          <TextField
+            multiline
+            minRows={2}
+            maxRows={6}
+            placeholder={`banned_chr=['__builtins__', 'import'],\nbanned_re='.*import.*',\nmax_length=160, interactive=true`}
+            value={typhonInput}
+            onChange={e => setTyphonInput(e.target.value)}
+            sx={inputSx}
+            fullWidth
+          />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+            <Box
+              onClick={parseAndApply}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => { if (e.key === 'Enter') parseAndApply(); }}
+              sx={{
+                px: 1.5,
+                py: 0.5,
+                borderRadius: '4px',
+                border: `1px solid ${draculaColors.purple}`,
+                cursor: 'pointer',
+                fontSize: 12,
+                fontFamily: "'JetBrains Mono', monospace",
+                color: draculaColors.purple,
+                '&:hover': { backgroundColor: 'rgba(189,147,249,0.08)' },
+              }}
+            >
+              Apply from Input
+            </Box>
+          </Box>
+          {parseErrors.length > 0 && (
+            <Typography sx={{ color: draculaColors.red, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, mt: 1 }}>
+              {parseErrors.join('; ')}
+            </Typography>
+          )}
+        </AccordionDetails>
+      </Accordion>
+
       <GenerateButton onClick={handleGenerate} label="Generate (Ctrl+Enter)" />
     </Box>
   );

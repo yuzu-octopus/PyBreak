@@ -10,6 +10,18 @@ import { draculaColors } from '../theme/dracula';
 import { inputSx } from '../styles/inputSx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+const statusIconMap: Record<string, string> = {
+  ok: '\u2713',
+  skipped: '\u2298',
+  error: '\u2715',
+};
+
+const statusColorMap: Record<string, string> = {
+  ok: draculaColors.green,
+  skipped: draculaColors.yellow,
+  error: draculaColors.red,
+};
+
 export function OutputPanel() {
   const { state, showNotification } = useAppContext();
   const [filter, setFilter] = useState('');
@@ -39,18 +51,6 @@ export function OutputPanel() {
   const okCount = state.generatorLog.filter(e => e.status === 'ok').length;
   const skipCount = state.generatorLog.filter(e => e.status === 'skipped').length;
   const errorCount = state.generatorLog.filter(e => e.status === 'error').length;
-
-  const statusIconMap: Record<string, string> = {
-    ok: '\u2713',
-    skipped: '\u2298',
-    error: '\u2715',
-  };
-
-  const statusColorMap: Record<string, string> = {
-    ok: draculaColors.green,
-    skipped: draculaColors.yellow,
-    error: draculaColors.red,
-  };
 
   return (
     <Box sx={{ p: 2, height: '100%' }}>

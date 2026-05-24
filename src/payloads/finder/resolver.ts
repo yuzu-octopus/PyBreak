@@ -1,5 +1,5 @@
 import type { Gadget, ChainResult, ResolveOptions } from './types';
-import { GadgetRegistry, compareVersionTuples } from './registry';
+import { GadgetRegistry, compareVersionTuples, parseVersionTuple } from './registry';
 
 /**
  * Recursive chain resolver that finds the shortest valid gadget chains
@@ -241,9 +241,3 @@ function cartesianProduct<T>(arrays: T[][]): T[][] {
   );
 }
 
-/**
- * Parse a version string into a numeric tuple for comparison.
- */
-function parseVersionTuple(v: string): number[] {
-  return v.split('.').map(Number);
-}

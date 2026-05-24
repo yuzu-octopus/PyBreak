@@ -1,72 +1,92 @@
 import type { LimitationState } from '../../types/index';
-import type { ChainResult, ResolveOptions } from './types';
-import { GadgetRegistry } from './registry';
-import { ChainResolver } from './resolver';
-import { registerAllGadgets } from './gadgets/index';
+import type { ChainResult } from './types';
 import { applyTechniquesToChain } from './techniqueApplier';
+import { DirectRCEStrategy } from './strategies/directRCE';
+import { EnvManipStrategy } from './strategies/envManip';
+import { InteractiveStrategy } from './strategies/interactive';
+import { GadgetResolverStrategy } from './strategies/gadgetResolver';
+import type { SolverStrategy } from './strategies/types';
 
-// Re-export classes
+// Re-export existing classes
 export { GadgetRegistry } from './registry';
 export { ChainResolver } from './resolver';
 
-// Re-export functions
+// Re-export existing functions
 export { applyTechniques, getAvailableTechniques, applyTechniquesToChain } from './techniqueApplier';
 export { registerAllGadgets } from './gadgets/index';
 
-// Re-export types
+// Re-export existing types
 export type { Gadget, ChainResult, ResolveOptions, Technique } from './types';
+
+// Re-export new strategy types
+export type { SolverStrategy } from './strategies/types';
 
 /**
  * Resolve gadget chains that deliver the user's code as a payload,
  * given the current limitation constraints.
  *
- * This is the main entry point for the Typhon-style finder engine.
- * It creates a fresh registry, populates it with all built-in gadgets,
- * and runs the recursive chain resolver.
+ * Uses a multi-strategy approach (Typhon-style bypassMAIN):
+ * 1. Direct RCE — self-contained Python one-liners (help(), breakpoint(), open()-based, etc.)
+ * 2. Environment manipulation — PYTHONINSPECT, BROWSER+antigravity
+ * 3. Recursive gadget resolver — existing Typhon-style chain resolution
+ * 4. Interactive — help pager / pdb escapes (only when stdin available)
+ *
+ * Each strategy produces raw chains. Bypass techniques are applied centrally
+ * to all results. Final results are deduplicated, sorted by length, and
+ * sliced to the requested count.
  *
  * @param userCode The Python code to execute within the jail
  * @param limitations Current limitation constraints
- * @param settings Depth limit, max results, and target Python version
- * @returns Array of ChainResult sorted by score (best first)
+ * @param settings Depth limit, max results, target Python version, and optional interactive flag
+ * @returns Array of ChainResult sorted by payload length (shortest first)
  */
 export function findGadgetChain(
   userCode: string,
   limitations: LimitationState,
-  settings: { depth: number; maxResults: number; pythonVersion: string },
+  settings: { depth: number; maxResults: number; pythonVersion: string; interactive?: boolean },
 ): ChainResult[] {
-  const registry = new GadgetRegistry();
-  registerAllGadgets(registry);
+  const strategies: SolverStrategy[] = [
+    new DirectRCEStrategy(),
+    new EnvManipStrategy(),
+    new GadgetResolverStrategy({
+      depth: settings.depth,
+      maxResults: settings.maxResults * 2, // request more for diversity
+      pythonVersion: settings.pythonVersion,
+    }),
+  ];
 
-  const resolver = new ChainResolver(registry);
-
-  const options: ResolveOptions = {
-    goalType: 'execute',
-    userCode,
-    limitations,
-    depth: 0,
-    maxDepth: settings.depth,
-    maxResults: settings.maxResults,
-    pythonVersion: settings.pythonVersion,
-  };
-
-  const chains = resolver.resolve(options);
-
-  // Apply technique diversity: for each raw chain, produce variants
-  // with bypass transforms (TabReplace, ChrJoin, DotEscape, etc.)
-  // and encoding wraps (Base64, Hex) applied on top.
-  const diversified: ChainResult[] = [];
-  for (const chain of chains) {
-    diversified.push(chain);
-    const variants = applyTechniquesToChain(chain, limitations);
-    diversified.push(...variants);
+  // Add interactive strategy if interactive mode enabled
+  if (settings.interactive) {
+    strategies.push(new InteractiveStrategy());
   }
 
-  // Re-sort by composite score (same formula as ChainResolver.scoreCompare)
-  diversified.sort((a, b) => {
-    const sa = a.length * 10000 + a.depCount * 100 + a.priority;
-    const sb = b.length * 10000 + b.depCount * 100 + b.priority;
-    return sa - sb;
-  });
+  // Run all strategies and collect raw results
+  const rawResults: ChainResult[] = [];
+  for (const strategy of strategies) {
+    rawResults.push(...strategy.solve(userCode, limitations));
+  }
 
-  return diversified.slice(0, settings.maxResults);
+  // Apply bypass techniques to all results
+  const finalResults: ChainResult[] = [];
+  for (const result of rawResults) {
+    finalResults.push(result);
+    const techniqueVariants = applyTechniquesToChain(result, limitations);
+    finalResults.push(...techniqueVariants);
+  }
+
+  // Dedup by payload string
+  const seen = new Set<string>();
+  const deduped: ChainResult[] = [];
+  for (const r of finalResults) {
+    if (!seen.has(r.payload)) {
+      seen.add(r.payload);
+      deduped.push(r);
+    }
+  }
+
+  // Sort by payload length (shortest first)
+  deduped.sort((a, b) => a.payload.length - b.payload.length);
+
+  // Slice to maxResults
+  return deduped.slice(0, settings.maxResults);
 }

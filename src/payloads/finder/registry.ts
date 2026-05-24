@@ -79,7 +79,7 @@ export class GadgetRegistry {
  * Parse a version string into a numeric tuple for comparison.
  * "3.10.1" -> [3, 10, 1]
  */
-function parseVersionTuple(v: string): number[] {
+export function parseVersionTuple(v: string): number[] {
   return v.split('.').map(Number);
 }
 

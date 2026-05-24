@@ -117,6 +117,8 @@ export function LimitationAccordions() {
       <Section title="Character Sets">
         <ToggleRow label="No letters" description="Blocks all alphabetic characters (a-z, A-Z)" checked={l.noLetters} onChange={v => setLimitation({ noLetters: v })} />
         <ToggleRow label="No digits" description="Blocks numeric characters (0-9)" checked={l.noDigits} onChange={v => setLimitation({ noDigits: v })} />
+        <ToggleRow label="Interactive" description="Payload has access to interactive stdin" checked={l.interactive} onChange={v => setLimitation({ interactive: v })} />
+        <ToggleRow label="Allow Unicode" description="When disabled, noUnicode bypass is active" checked={l.allowUnicode} onChange={v => setLimitation({ allowUnicode: v })} />
       </Section>
 
       <Section title="Keywords">
