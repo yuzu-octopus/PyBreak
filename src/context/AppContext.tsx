@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useReducer, type ReactNode } from 'react';
 import { AppContext, initialState } from './ctx';
-import type { AppAction, AppState, LimitationState, NotificationState } from '../types';
+import type { AppAction, AppState, LimitationState, NotificationInput } from '../types';
+
+let nextNotificationId = 0;
 
 function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -11,7 +13,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
     case 'SET_RESULTS':
       return { ...state, results: action.payload };
     case 'SHOW_NOTIFICATION':
-      return { ...state, notification: action.payload };
+      return { ...state, notification: { ...action.payload, id: ++nextNotificationId } };
     case 'CLEAR_NOTIFICATION':
       return { ...state, notification: null };
   }
@@ -32,7 +34,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_RESULTS', payload: results });
   }, []);
 
-  const showNotification = useCallback((message: string, severity: NotificationState['severity']) => {
+  const showNotification = useCallback((message: string, severity: NotificationInput['severity']) => {
     dispatch({ type: 'SHOW_NOTIFICATION', payload: { message, severity } });
   }, []);
 

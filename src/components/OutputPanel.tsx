@@ -8,13 +8,10 @@ import { useCallback } from 'react';
 export function OutputPanel() {
   const { state, showNotification } = useAppContext();
 
-  const handleCopy = useCallback(async (payload: string) => {
-    try {
-      await navigator.clipboard.writeText(payload);
-      showNotification('Copied to clipboard', 'success');
-    } catch {
-      showNotification('Failed to copy', 'error');
-    }
+  const handleCopy = useCallback((payload: string) => {
+    navigator.clipboard.writeText(payload)
+      .then(() => showNotification('Copied to clipboard', 'success'))
+      .catch(() => showNotification('Failed to copy', 'error'));
   }, [showNotification]);
 
   return (

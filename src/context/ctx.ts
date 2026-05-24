@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { AppState, NotificationState } from '../types';
+import type { AppState, NotificationInput } from '../types';
 import { defaultLimitations } from '../types';
 
 export interface AppContextValue {
@@ -7,7 +7,7 @@ export interface AppContextValue {
   setCode: (code: string) => void;
   setLimitation: (partial: Partial<AppState['limitations']>) => void;
   setResults: (results: AppState['results']) => void;
-  showNotification: (message: string, severity: NotificationState['severity']) => void;
+  showNotification: (message: string, severity: NotificationInput['severity']) => void;
   clearNotification: () => void;
 }
 

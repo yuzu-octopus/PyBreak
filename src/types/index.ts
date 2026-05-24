@@ -16,9 +16,13 @@ export interface PayloadResult {
   technique: string;
 }
 
-export interface NotificationState {
+export interface NotificationInput {
   message: string;
   severity: 'success' | 'error' | 'info';
+}
+
+export interface NotificationState extends NotificationInput {
+  id: number;
 }
 
 export interface AppState {
@@ -32,7 +36,7 @@ export type AppAction =
   | { type: 'SET_CODE'; payload: string }
   | { type: 'SET_LIMITATION'; payload: Partial<LimitationState> }
   | { type: 'SET_RESULTS'; payload: PayloadResult[] }
-  | { type: 'SHOW_NOTIFICATION'; payload: NotificationState }
+  | { type: 'SHOW_NOTIFICATION'; payload: NotificationInput }
   | { type: 'CLEAR_NOTIFICATION' };
 
 export const defaultLimitations: LimitationState = {

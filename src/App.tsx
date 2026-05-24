@@ -52,7 +52,7 @@ function AppShell() {
         <OutputPanel />
       </Box>
       <Snackbar
-        key={state.notification ? Date.now() : undefined}
+        key={state.notification?.id}
         open={!!state.notification}
         autoHideDuration={3000}
         onClose={clearNotification}
