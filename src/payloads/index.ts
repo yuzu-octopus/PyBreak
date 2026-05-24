@@ -47,6 +47,14 @@ export function generateAll(
     return { results: [], log: [] };
   }
 
+  // Normalize multiline input to single-line Python (e.g., "import os\nos.system('ls')" => "import os; os.system('ls')")
+  const normalized = code
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean)
+    .join('; ');
+
   const maxLength = limitations.maxLength;
   const keywordBlacklist = limitations.keywordBlacklist;
   const log: LogEntry[] = [];
@@ -70,7 +78,7 @@ export function generateAll(
       continue;
     }
 
-    const result = generator.generate(code, limitations, generatorOptions);
+    const result = generator.generate(normalized, limitations, generatorOptions);
     if (result !== null) {
       rawResults.push(result);
       log.push({
@@ -92,7 +100,7 @@ export function generateAll(
   // Step 1b: Run gadget finder if enabled
   if (finderSettings && finderSettings.depth > 0 && enabledCategories.includes('finder')) {
     try {
-      const chains = findGadgetChain(code, limitations, {
+      const chains = findGadgetChain(normalized, limitations, {
         depth: finderSettings.depth,
         maxResults: finderSettings.maxResults,
         pythonVersion: finderSettings.pythonVersion,

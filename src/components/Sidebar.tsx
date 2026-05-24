@@ -14,7 +14,6 @@ import {
   HelpOutlined,
   BookmarkBorder,
   DeleteSweep,
-  ContentCopy,
 } from '@mui/icons-material';
 import { draculaColors } from '../theme/dracula';
 import { useAppContext } from '../hooks/useAppContext';
@@ -27,17 +26,6 @@ export function Sidebar() {
   const handleClearAll = () => {
     setResults([]);
     showNotification('Results cleared', 'info');
-  };
-
-  const handleCopyAll = () => {
-    const text = state.results.map(r => r.payload).join('\n\n---\n\n');
-    if (!text) {
-      showNotification('No payloads to copy', 'info');
-      return;
-    }
-    navigator.clipboard.writeText(text)
-      .then(() => showNotification('Copied all payloads', 'success'))
-      .catch(() => showNotification('Failed to copy', 'error'));
   };
 
   const activeSx = (isActive: boolean) => ({
@@ -171,13 +159,7 @@ export function Sidebar() {
           />
         </ListItemButton>
 
-        <ListItemButton onClick={handleCopyAll} sx={{ mx: 1, mt: 0.5, '&:hover': { backgroundColor: draculaColors.background } }}>
-          <ContentCopy sx={{ color: draculaColors.cyan, mr: 1, fontSize: '1.1rem' }} />
-          <ListItemText
-            primary="Copy All"
-            slotProps={{ primary: { sx: { color: draculaColors.cyan, fontSize: '0.85rem' } } }}
-          />
-        </ListItemButton>
+
       </List>
 
       <Divider sx={{ borderColor: draculaColors.comment }} />

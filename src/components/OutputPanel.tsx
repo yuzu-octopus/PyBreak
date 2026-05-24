@@ -1,9 +1,13 @@
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import ContentCopy from '@mui/icons-material/ContentCopy';
+import FilterList from '@mui/icons-material/FilterList';
 import { PayloadCard } from './PayloadCard';
 import { useAppContext } from '../hooks/useAppContext';
 import { draculaColors } from '../theme/dracula';
@@ -34,6 +38,14 @@ export function OutputPanel() {
       .then(() => showNotification('Copied to clipboard', 'success'))
       .catch(() => showNotification('Failed to copy', 'error'));
   }, [showNotification]);
+
+  const handleCopyAll = useCallback(() => {
+    const text = state.results.map(r => r.payload).join('\n\n---\n\n');
+    if (!text) return;
+    navigator.clipboard.writeText(text)
+      .then(() => showNotification('Copied all payloads to clipboard', 'success'))
+      .catch(() => showNotification('Failed to copy', 'error'));
+  }, [state.results, showNotification]);
 
   useEffect(() => {
     if (state.results.length > 0 && state.results.length !== prevResultCount.current) {
@@ -106,6 +118,29 @@ export function OutputPanel() {
       )}
 
       {state.results.length > 0 && (
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 1 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<ContentCopy sx={{ fontSize: 16 }} />}
+            onClick={handleCopyAll}
+            sx={{
+              color: draculaColors.cyan,
+              borderColor: draculaColors.cyan,
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 12,
+              whiteSpace: 'nowrap',
+              '&:hover': { borderColor: draculaColors.cyan, backgroundColor: `${draculaColors.cyan}10` },
+            }}
+          >
+            Copy All
+          </Button>
+          <Typography sx={{ color: draculaColors.comment, fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>
+            {state.results.length} {state.results.length === 1 ? 'payload' : 'payloads'}
+          </Typography>
+        </Box>
+      )}
+      {state.results.length > 0 && (
         <TextField
           size="small"
           placeholder="Filter by technique..."
@@ -113,6 +148,15 @@ export function OutputPanel() {
           onChange={(e) => setFilter(e.target.value)}
           sx={{ ...inputSx, mb: 2 }}
           fullWidth
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <FilterList sx={{ color: draculaColors.comment, fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            },
+          }}
         />
       )}
       {filtered.length === 0 ? (
