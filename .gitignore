@@ -1,0 +1,42 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+docs
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE / Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Test artifacts
+test-results/
+scripts/
+scripts/test-results/*.json
+scripts/test-results/templates/
+
+# Agent config (local)
+.opencode/
+.superpowers/
+.playwright-mcp/
+opencode.json
+AGENTS.md
+GEMINI.md
