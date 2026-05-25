@@ -29,6 +29,7 @@ export interface ResolveOptions {
   maxDepth: number;
   maxResults: number;
   pythonVersion: string;
+  extensiveMode: boolean;
 }
 
 export interface Technique {

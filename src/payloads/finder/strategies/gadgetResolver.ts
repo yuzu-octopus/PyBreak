@@ -24,12 +24,14 @@ export class GadgetResolverStrategy implements SolverStrategy {
   private maxResults: number;
   private pythonVersion: string;
   private goalType: string;
+  private extensiveMode: boolean;
 
-  constructor(settings?: { depth?: number; maxResults?: number; pythonVersion?: string; goalType?: string }) {
+  constructor(settings?: { depth?: number; maxResults?: number; pythonVersion?: string; goalType?: string; extensiveMode?: boolean }) {
     this.depth = settings?.depth ?? 5;
     this.maxResults = settings?.maxResults ?? 10;
     this.pythonVersion = settings?.pythonVersion ?? '3.11';
     this.goalType = settings?.goalType ?? 'execute';
+    this.extensiveMode = settings?.extensiveMode ?? false;
   }
 
   solve(code: string, limitations: LimitationState): ChainResult[] {
@@ -46,6 +48,7 @@ export class GadgetResolverStrategy implements SolverStrategy {
       maxDepth: this.depth,
       maxResults: this.maxResults,
       pythonVersion: this.pythonVersion,
+      extensiveMode: this.extensiveMode,
     });
 
     return chains;

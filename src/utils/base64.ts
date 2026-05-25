@@ -1,3 +1,8 @@
 export function utf8ToBase64(str: string): string {
-  return btoa(String.fromCharCode(...new Uint8Array(new TextEncoder().encode(str))));
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
 }

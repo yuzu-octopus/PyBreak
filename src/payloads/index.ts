@@ -7,6 +7,7 @@ import { advancedGenerators } from './advanced/index';
 import { findGadgetChain } from './finder/index';
 import { GENERATOR_CATEGORIES } from '../types/index';
 import { hasBuiltinCalls } from '../utils/pythonBuiltins';
+import { TECHNIQUE_NAMES } from './finder/techniqueApplier';
 import { normalizePythonCode } from '../utils/normalizePythonCode';
 
 export const generators: PayloadGenerator[] = [
@@ -21,22 +22,6 @@ interface GenerateAllOptions {
   executionContext?: ExecutionContext;
   enabledGenerators?: GeneratorCategory[];
   interactive?: boolean;
-}
-
-function charSetFilter(payload: string, allowedChars: string): boolean {
-  if (!allowedChars) return true;
-  // First try: treat as literal character set (fast path)
-  // If it looks like a regex pattern, use regex
-  if (/[\\[\]{}()*+?.^$|]/.test(allowedChars)) {
-    try {
-      const re = new RegExp(`^[${allowedChars}]+$`);
-      return re.test(payload);
-    } catch {
-      // Fall through to literal set
-    }
-  }
-  const charSet = new Set(allowedChars);
-  return [...payload].every(c => charSet.has(c));
 }
 
 export function generateAll(
@@ -117,6 +102,7 @@ export function generateAll(
         pythonVersion: finderSettings.pythonVersion,
         interactive: options?.interactive ?? false,
         goalType,
+        extensiveMode: finderSettings.extensiveMode,
       });
       for (const chain of chains) {
         rawResults.push({
@@ -148,86 +134,56 @@ export function generateAll(
     });
   }
 
-  // Step 2: Filter by maxLength (only when positive)
-  let filtered = maxLength > 0
-    ? rawResults.filter(r => r.payload.length <= maxLength)
-    : rawResults;
-
-  // Step 3: Filter by allowedChars (only when non-empty)
-  if (limitations.allowedChars) {
-    filtered = filtered.filter(r => charSetFilter(r.payload, limitations.allowedChars));
-  }
-
-  // Step 4: Filter by keywordBlacklist (only when non-empty)
-  if (keywordBlacklist.length > 0) {
-    filtered = filtered.filter(r =>
-      !keywordBlacklist.some(kw => r.payload.includes(kw)),
-    );
-  }
-
-  // Step 4b: When __builtins__ is in the keyword blacklist, filter payloads
-  // that use bare calls to Python builtin functions
-  if (keywordBlacklist.includes('__builtins__')) {
-    filtered = filtered.filter(r => !hasBuiltinCalls(r.payload));
-  }
-
-  // Step 5: Filter by bannedRegex (only when non-empty)
-  if (limitations.bannedRegex) {
-    try {
-      const re = new RegExp(limitations.bannedRegex);
-      filtered = filtered.filter(r => !re.test(r.payload));
-    } catch {
-      // Invalid regex — skip filtering
-    }
-  }
-
-  // Step 5b: Boolean limitation post-filter (catches results that individual generators may have missed).
-  // Any result with a known bypass technique in its name is exempt from ALL
-  // boolean post-filters — these are explicitly produced by generators or the
-  // technique applier to handle constraints and should not be removed by
-  // unrelated filters (e.g., a TabReplace variant with quotes from noSpaces
-  // should survive the noQuotes filter).
-  const knownTechniques = [
-    'TabReplace', 'noSpaces',
-    'ChrJoin', 'noQuotes',
-    'BracketEscape', 'noBrackets',
-    'DotEscape', 'noDots',
-    'Fullwidth', 'noLetters',
-    'BoolArith', 'noDigits',
-  ];
+  // Step 2: Combined filter pass — maxLength, allowedChars, keywordBlacklist,
+  // builtins check, bannedRegex, and all boolean limitation checks in one pass.
+  // This avoids 10 intermediate array allocations.
+  const knownTechniques = TECHNIQUE_NAMES as readonly string[];
   const hasKnownTechnique = (r: { technique: string }): boolean =>
     knownTechniques.some(t => r.technique.includes(t));
 
-  if (limitations.noSpaces) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !r.payload.includes(' ')
-    );
-  }
-  if (limitations.noQuotes) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !(r.payload.includes("'") || r.payload.includes('"'))
-    );
-  }
-  if (limitations.noBrackets) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !(r.payload.includes('[') || r.payload.includes(']'))
-    );
-  }
-  if (limitations.noDots) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !r.payload.includes('.')
-    );
-  }
-  if (limitations.noLetters) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !/[a-zA-Z]/.test(r.payload)
-    );
-  }
-  if (limitations.noDigits) {
-    filtered = filtered.filter(r =>
-      hasKnownTechnique(r) || !/\d/.test(r.payload)
-    );
-  }
+  const filtered = rawResults.filter(r => {
+    // maxLength
+    if (maxLength > 0 && r.payload.length > maxLength) return false;
+
+    // allowedChars
+    if (limitations.allowedChars) {
+      const charSet = new Set(limitations.allowedChars);
+      if (![...r.payload].every(c => charSet.has(c))) return false;
+    }
+
+    // keywordBlacklist
+    if (keywordBlacklist.length > 0 &&
+        keywordBlacklist.some(kw => r.payload.includes(kw))) {
+      return false;
+    }
+
+    // __builtins__ blacklist: filter bare builtin calls
+    if (keywordBlacklist.includes('__builtins__') && hasBuiltinCalls(r.payload)) {
+      return false;
+    }
+
+    // bannedRegex
+    if (limitations.bannedRegex) {
+      try {
+        if (new RegExp(limitations.bannedRegex).test(r.payload)) return false;
+      } catch {
+        // Invalid regex — skip filtering
+      }
+    }
+
+    // Boolean limitation checks (known techniques are exempt)
+    const exempt = hasKnownTechnique(r);
+    if (!exempt) {
+      if (limitations.noSpaces && r.payload.includes(' ')) return false;
+      if (limitations.noQuotes && (r.payload.includes("'") || r.payload.includes('"'))) return false;
+      if (limitations.noBrackets && (r.payload.includes('[') || r.payload.includes(']'))) return false;
+      if (limitations.noDots && r.payload.includes('.')) return false;
+      if (limitations.noLetters && /[a-zA-Z]/.test(r.payload)) return false;
+      if (limitations.noDigits && /\d/.test(r.payload)) return false;
+    }
+
+    return true;
+  });
 
   // Step 6: Dedup by payload string, preserving insertion order
   const seen = new Set<string>();
@@ -239,8 +195,12 @@ export function generateAll(
     }
   }
 
-  // Step 7: Sort by payload length ascending
-  deduped.sort((a, b) => a.payload.length - b.payload.length);
+  // Step 7: Sort — ascending (shortest first) by default, descending (longest first) in extensive mode
+  if (finderSettings?.extensiveMode) {
+    deduped.sort((a, b) => b.payload.length - a.payload.length);
+  } else {
+    deduped.sort((a, b) => a.payload.length - b.payload.length);
+  }
 
   return { results: deduped, log };
 }

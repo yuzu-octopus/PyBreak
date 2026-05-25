@@ -21,13 +21,16 @@ function generate(code: string, limitations: LimitationState, options?: Generato
     const escaped = Array.from(code)
       .map((ch) => {
         const cp = ch.codePointAt(0)!;
-        return `\\u${cp.toString(16).padStart(4, '0')}`;
+        const hex = cp.toString(16).toUpperCase();
+        return cp > 0xFFFF
+          ? `\\U${hex.padStart(8, '0')}`
+          : `\\u${hex.padStart(4, '0')}`;
       })
       .join('');
     if (ctx === 'exec') {
       payload = `exec('${escaped}')`;
     } else {
-      payload = `'${escaped}'`;
+      payload = `eval('${escaped}')`;
     }
   }
 

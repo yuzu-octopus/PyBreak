@@ -4,6 +4,8 @@ import TextField from '@mui/material/TextField';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
 import InputLabel from '@mui/material/InputLabel';
 import Button from '@mui/material/Button';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -114,6 +116,34 @@ export function SettingsPanel() {
           sx={inputSx}
           fullWidth
         />
+      </Box>
+
+      <Box sx={{ mb: 2 }}>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={finderSettings.extensiveMode}
+              onChange={(e) => setFinderSettings({ extensiveMode: e.target.checked })}
+              sx={{
+                '& .MuiSwitch-thumb': {
+                  backgroundColor: finderSettings.extensiveMode ? draculaColors.purple : draculaColors.comment,
+                },
+                '& .MuiSwitch-track': {
+                  backgroundColor: finderSettings.extensiveMode ? draculaColors.purple + '66' : draculaColors.currentLine,
+                },
+              }}
+            />
+          }
+          label={
+            <Typography sx={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.75rem', color: draculaColors.foreground }}>
+              Extensive Mode
+            </Typography>
+          }
+          sx={{ mb: 1 }}
+        />
+        <Typography sx={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.7rem', color: draculaColors.comment, ml: 4, mb: 1.5, lineHeight: 1.4 }}>
+          Generate maximally convoluted payloads. Applies all obfuscation layers and prefers longer, harder-to-filter chains.
+        </Typography>
       </Box>
 
       <Box sx={{ mb: 2 }}>

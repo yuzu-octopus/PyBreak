@@ -24,7 +24,7 @@ function generate(code: string, limitations: LimitationState, options?: Generato
     if (ctx === 'exec') {
       payload = `exec(bytes.fromhex('${hex}').decode())`;
     } else {
-      payload = `bytes.fromhex('${hex}').decode()`;
+      payload = `eval(bytes.fromhex('${hex}').decode())`;
     }
   }
 

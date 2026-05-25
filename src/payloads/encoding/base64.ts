@@ -23,7 +23,7 @@ function generate(code: string, limitations: LimitationState, options?: Generato
     if (ctx === 'exec') {
       payload = `exec(base64.b64decode('${encoded}').decode())`;
     } else {
-      payload = `base64.b64decode('${encoded}').decode()`;
+      payload = `eval(base64.b64decode('${encoded}').decode())`;
     }
   }
 

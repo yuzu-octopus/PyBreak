@@ -78,6 +78,15 @@ function Section({ title, defaultOpen, children }: { title: string; defaultOpen?
     <Box sx={{ mb: 2 }}>
       <Box
         onClick={() => setOpen(!open)}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen(!open);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-expanded={open}
         sx={{
           display: 'flex',
           alignItems: 'center',

@@ -45,34 +45,6 @@ export class GadgetRegistry {
     return this.gadgets;
   }
 
-  /**
-   * Filter the registry to only include gadgets compatible with the given
-   * Python version. Mutates the registry state — gadgets incompatible with
-   * the version are removed. Rebuilds the goal index after filtering.
-   */
-  filterByVersion(version: string): void {
-    const parsed = parseVersionTuple(version);
-
-    this.gadgets = this.gadgets.filter((g) => {
-      if (g.minPython && compareVersionTuples(parsed, parseVersionTuple(g.minPython)) < 0) {
-        return false;
-      }
-      if (g.maxPython && compareVersionTuples(parsed, parseVersionTuple(g.maxPython)) > 0) {
-        return false;
-      }
-      return true;
-    });
-
-    // Rebuild the byGoal index from the filtered list
-    this.byGoal = new Map();
-    for (const gadget of this.gadgets) {
-      const goal = gadget.produces;
-      if (!this.byGoal.has(goal)) {
-        this.byGoal.set(goal, []);
-      }
-      this.byGoal.get(goal)!.push(gadget);
-    }
-  }
 }
 
 /**

@@ -26,7 +26,7 @@ export class InteractiveStrategy implements SolverStrategy {
 
     // Only produce results when interactive mode is enabled
     // (stdin is available for pager/pdb interaction)
-    const interactive = (limitations as LimitationState & { interactive?: boolean }).interactive ?? false;
+    const interactive = limitations.interactive ?? false;
     if (!interactive) {
       return results;
     }

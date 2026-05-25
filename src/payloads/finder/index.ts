@@ -4,7 +4,10 @@ import { applyTechniquesToChain } from './techniqueApplier';
 import { DirectRCEStrategy } from './strategies/directRCE';
 import { EnvManipStrategy } from './strategies/envManip';
 import { InteractiveStrategy } from './strategies/interactive';
+import { DecoratorChainStrategy } from './strategies/decoratorChain';
 import { GadgetResolverStrategy } from './strategies/gadgetResolver';
+import { NonParenCallsStrategy } from './strategies/nonParenCalls';
+import { FormatStringStrategy } from './strategies/formatString';
 import type { SolverStrategy } from './strategies/types';
 
 // Re-export existing classes
@@ -12,7 +15,7 @@ export { GadgetRegistry } from './registry';
 export { ChainResolver } from './resolver';
 
 // Re-export existing functions
-export { applyTechniques, getAvailableTechniques, applyTechniquesToChain } from './techniqueApplier';
+export { getAvailableTechniques, applyTechniquesToChain } from './techniqueApplier';
 export { registerAllGadgets } from './gadgets/index';
 
 // Re-export existing types
@@ -29,7 +32,10 @@ export type { SolverStrategy } from './strategies/types';
  * 1. Direct RCE — self-contained Python one-liners (help(), breakpoint(), open()-based, etc.)
  * 2. Environment manipulation — PYTHONINSPECT, BROWSER+antigravity
  * 3. Recursive gadget resolver — existing Typhon-style chain resolution
- * 4. Interactive — help pager / pdb escapes (only when stdin available)
+ * 4. Decorator chain — Python @decorator syntax bypassing ()[]=
+ * 5. Non-paren calls — Python syntactic techniques ([] subscript, `in` keyword, etc.)
+ * 6. Format string — Python f-string expression evaluation (Python 3.6+)
+ * 7. Interactive — help pager / pdb escapes (only when stdin available)
  *
  * Each strategy produces raw chains. Bypass techniques are applied centrally
  * to all results. Final results are deduplicated, sorted by length, and
@@ -43,17 +49,22 @@ export type { SolverStrategy } from './strategies/types';
 export function findGadgetChain(
   userCode: string,
   limitations: LimitationState,
-  settings: { depth: number; maxResults: number; pythonVersion: string; interactive?: boolean; goalType?: string },
+  settings: { depth: number; maxResults: number; pythonVersion: string; interactive?: boolean; goalType?: string; extensiveMode?: boolean },
 ): ChainResult[] {
+  const extensiveMode = settings.extensiveMode ?? false;
   const strategies: SolverStrategy[] = [
     new DirectRCEStrategy(),
     new EnvManipStrategy(),
     new GadgetResolverStrategy({
       depth: settings.depth,
-      maxResults: settings.maxResults * 2, // request more for diversity
+      maxResults: settings.maxResults * 2,
       pythonVersion: settings.pythonVersion,
       goalType: settings.goalType ?? 'execute',
+      extensiveMode,
     }),
+    new DecoratorChainStrategy(),
+    new NonParenCallsStrategy(),
+    new FormatStringStrategy(),
   ];
 
   // Add interactive strategy if interactive mode enabled
@@ -64,14 +75,18 @@ export function findGadgetChain(
   // Run all strategies and collect raw results
   const rawResults: ChainResult[] = [];
   for (const strategy of strategies) {
-    rawResults.push(...strategy.solve(userCode, limitations));
+    try {
+      rawResults.push(...strategy.solve(userCode, limitations));
+    } catch {
+      // Skip failed strategy — one crash doesn't lose all results
+    }
   }
 
   // Apply bypass techniques to all results
   const finalResults: ChainResult[] = [];
   for (const result of rawResults) {
     finalResults.push(result);
-    const techniqueVariants = applyTechniquesToChain(result, limitations);
+    const techniqueVariants = applyTechniquesToChain(result, limitations, extensiveMode);
     finalResults.push(...techniqueVariants);
   }
 
@@ -85,9 +100,14 @@ export function findGadgetChain(
     }
   }
 
-  // Sort by payload length (shortest first)
-  deduped.sort((a, b) => a.payload.length - b.payload.length);
+  // Sort: normal mode = shortest first, extensive mode = longest first
+  if (extensiveMode) {
+    deduped.sort((a, b) => b.payload.length - a.payload.length);
+  } else {
+    deduped.sort((a, b) => a.payload.length - b.payload.length);
+  }
 
-  // Slice to maxResults
-  return deduped.slice(0, settings.maxResults);
+  // In extensive mode, return more results for maximum diversity
+  const maxResults = extensiveMode ? settings.maxResults * 5 : settings.maxResults;
+  return deduped.slice(0, maxResults);
 }

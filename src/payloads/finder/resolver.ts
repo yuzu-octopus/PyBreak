@@ -12,6 +12,7 @@ import { GadgetRegistry, compareVersionTuples, parseVersionTuple } from './regis
  * 4. Score by payload length, dep count, then gadget priority
  * 5. Deduplicate and memoize results per goal type
  */
+
 export class ChainResolver {
   private registry: GadgetRegistry;
   private memo: Map<string, ChainResult[]>;
@@ -44,15 +45,26 @@ export class ChainResolver {
       return [];
     }
 
-    // Memoization: return cached results if available
+    // NOTE: Memo key is intentionally goalType-only (no depth).
+    // This is a combinatorial guard rail: deep recursion resolves
+    // many sub-goals, caching the SLICED subset prevents 4M+ chain
+    // explosion from cartesian product blowup. Including depth in
+    // the key would defeat this protection.
     if (this.memo.has(goalType)) {
       return this.memo.get(goalType)!;
     }
 
     const candidates = this.registry.getByGoal(goalType);
 
-    // Sort: lower priority first, then shorter templates as tiebreaker
+    // Sort candidates by suitability for the current mode
+    // Normal mode: lower priority + shorter templates first (shortest payloads)
+    // Extensive mode: higher priority + longer templates first (max indirection)
     candidates.sort((a, b) => {
+      if (options.extensiveMode) {
+        const prioDiff = b.priority - a.priority;
+        if (prioDiff !== 0) return prioDiff;
+        return b.template.length - a.template.length;
+      }
       const prioDiff = a.priority - b.priority;
       if (prioDiff !== 0) return prioDiff;
       return a.template.length - b.template.length;
@@ -89,11 +101,17 @@ export class ChainResolver {
 
       // Build chains from cartesian product of all dependency variants
       const chains = this.buildChains(gadget, depResults, options);
-      results.push(...chains);
+      for (let ci = 0; ci < chains.length; ci++) {
+        results.push(chains[ci]);
+      }
     }
 
-    // Sort by composite score (lower is better)
-    results.sort((a, b) => this.scoreCompare(a, b));
+    // Sort by composite score (lower is better in normal mode, higher is better in extensive)
+    if (options.extensiveMode) {
+      results.sort((a, b) => this.scoreCompareExtensive(a, b));
+    } else {
+      results.sort((a, b) => this.scoreCompare(a, b));
+    }
 
     // Deduplicate by payload string, preserving sort order
     const seen = new Set<string>();
@@ -105,9 +123,12 @@ export class ChainResolver {
       }
     }
 
-    // Cache and return top results
-    this.memo.set(goalType, deduped);
-    return deduped.slice(0, options.maxResults);
+    // Cache the SLICED version so subsequent calls get the same limited results
+    // In extensive mode, keep 5x more variants for maximal output diversity
+    const sliceCount = options.extensiveMode ? options.maxResults * 5 : options.maxResults;
+    const sliced = deduped.slice(0, sliceCount);
+    this.memo.set(goalType, sliced);
+    return sliced;
   }
 
   /**
@@ -186,9 +207,9 @@ export class ChainResolver {
   ): string {
     let result = template;
     for (const [key, value] of Object.entries(substitutions)) {
-      result = result.replace(new RegExp(`\\{${key}\\}`, 'g'), value);
+      result = result.replaceAll(`{${key}}`, value);
     }
-    result = result.replace(/\{userCode\}/g, options.userCode);
+    result = result.replaceAll('{userCode}', JSON.stringify(options.userCode));
     return result;
   }
 
@@ -218,6 +239,18 @@ export class ChainResolver {
     const scoreB = b.length * 10000 + b.depCount * 100 + b.priority;
     return scoreA - scoreB;
   }
+
+  /**
+   * Extensive mode: higher score = better.
+   * Prefers LONGEST payloads (most convoluted, hardest to filter),
+   * most dependency indirections, and highest priority (most indirect paths).
+   * Score = length * 10000 + depCount * 100 + priority (higher wins).
+   */
+  private scoreCompareExtensive(a: ChainResult, b: ChainResult): number {
+    const scoreA = a.length * 10000 + a.depCount * 100 + a.priority;
+    const scoreB = b.length * 10000 + b.depCount * 100 + b.priority;
+    return scoreB - scoreA;
+  }
 }
 
 /**
@@ -240,4 +273,3 @@ function cartesianProduct<T>(arrays: T[][]): T[][] {
     [[]],
   );
 }
-

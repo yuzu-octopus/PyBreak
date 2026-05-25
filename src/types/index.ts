@@ -55,12 +55,14 @@ export interface FinderSettings {
   depth: number;
   maxResults: number;
   pythonVersion: string;
+  extensiveMode: boolean;
 }
 
 export const defaultFinderSettings: FinderSettings = {
   depth: 5,
   maxResults: 5,
   pythonVersion: '3.11',
+  extensiveMode: false,
 };
 
 export interface LimitationState {

@@ -65,18 +65,6 @@ export const importGadgets: Gadget[] = [
     },
   },
   {
-    id: 'import_sys_via_builtins',
-    description: "builtins['__import__']('sys')",
-    produces: 'sys_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('sys')",
-    priority: 0,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
     id: 'import_subprocess_via_builtins',
     description: "builtins['__import__']('subprocess')",
     produces: 'subprocess_module',
@@ -95,78 +83,6 @@ export const importGadgets: Gadget[] = [
     requires: { builtins: 'builtins' },
     template: "{builtins}['__import__']('pty')",
     priority: 0,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_base64_via_builtins',
-    description: "builtins['__import__']('base64')",
-    produces: 'base64_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('base64')",
-    priority: 0,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_signal_via_builtins',
-    description: "builtins['__import__']('signal')",
-    produces: 'signal_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('signal')",
-    priority: 1,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_readline_via_builtins',
-    description: "builtins['__import__']('readline')",
-    produces: 'readline_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('readline')",
-    priority: 1,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_ctypes_via_builtins',
-    description: "builtins['__import__']('ctypes')",
-    produces: 'ctypes_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('ctypes')",
-    priority: 2,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_io_via_builtins',
-    description: "builtins['__import__']('io')",
-    produces: 'io_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('io')",
-    priority: 1,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_importlib_via_builtins',
-    description: "builtins['__import__']('importlib')",
-    produces: 'importlib_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}['__import__']('importlib')",
-    priority: 2,
     check: (limitations) => {
       if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
       return true;
@@ -198,18 +114,6 @@ export const importGadgets: Gadget[] = [
       return true;
     },
   },
-  {
-    id: 'import_base64_via_dict',
-    description: "builtins.__dict__['__import__']('base64')",
-    produces: 'base64_module',
-    requires: { builtins: 'builtins' },
-    template: "{builtins}.__dict__['__import__']('base64')",
-    priority: 1,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
 
   // === Module imports via builtins.__import__(name) (module-style syntax) ===
   {
@@ -218,18 +122,6 @@ export const importGadgets: Gadget[] = [
     produces: 'os_module',
     requires: { builtins: 'builtins' },
     template: '{builtins}.__import__("os")',
-    priority: 0,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_sys_via_builtins_module',
-    description: 'builtins.__import__("sys")',
-    produces: 'sys_module',
-    requires: { builtins: 'builtins' },
-    template: '{builtins}.__import__("sys")',
     priority: 0,
     check: (limitations) => {
       if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
@@ -254,18 +146,6 @@ export const importGadgets: Gadget[] = [
     produces: 'pty_module',
     requires: { builtins: 'builtins' },
     template: '{builtins}.__import__("pty")',
-    priority: 0,
-    check: (limitations) => {
-      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
-      return true;
-    },
-  },
-  {
-    id: 'import_base64_via_builtins_module',
-    description: 'builtins.__import__("base64")',
-    produces: 'base64_module',
-    requires: { builtins: 'builtins' },
-    template: '{builtins}.__import__("base64")',
     priority: 0,
     check: (limitations) => {
       if (limitations.keywordBlacklist?.includes('__builtins__')) return false;

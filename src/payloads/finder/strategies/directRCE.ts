@@ -23,17 +23,6 @@ export class DirectRCEStrategy implements SolverStrategy {
   solve(code: string, _limitations: LimitationState): ChainResult[] {
     const results: ChainResult[] = [];
 
-    // Always include entry-point payloads
-    results.push(chainToResult({
-      payload: 'help()',
-      technique: 'Direct RCE: interactive help',
-    }));
-
-    results.push(chainToResult({
-      payload: 'breakpoint()',
-      technique: 'Direct RCE: pdb debugger',
-    }));
-
     // Check if user code looks like a file path
     const isPath = code.startsWith('/') || code.startsWith('.');
 

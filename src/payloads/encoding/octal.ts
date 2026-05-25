@@ -18,13 +18,13 @@ function generate(code: string, limitations: LimitationState, options?: Generato
   if (ctx === 'bare') {
     payload = code;
   } else {
-    const escaped = Array.from(new TextEncoder().encode(code))
-      .map((b) => `\\${b.toString(8).padStart(3, '0')}`)
+    const escaped = Array.from(code)
+      .map(c => `\\${c.codePointAt(0)!.toString(8).padStart(3, '0')}`)
       .join('');
     if (ctx === 'exec') {
       payload = `exec('${escaped}')`;
     } else {
-      payload = `'${escaped}'`;
+      payload = `eval('${escaped}')`;
     }
   }
 
