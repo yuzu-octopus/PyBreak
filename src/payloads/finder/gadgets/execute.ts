@@ -13,10 +13,6 @@ export const executeGadgets: Gadget[] = [
       if (limitations.keywordBlacklist?.includes('__builtins__')) return false;
       return true;
     },
-    variants: [
-      'exec({userCode})',
-      "exec('{userCode}')",
-    ],
   },
   {
     id: 'execute_eval_direct',

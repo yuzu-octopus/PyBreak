@@ -40,7 +40,7 @@ export class ChainResolver {
     depth: number,
   ): ChainResult[] {
     // Depth limit check
-    if (depth > options.maxDepth) {
+    if (depth >= options.maxDepth) {
       return [];
     }
 

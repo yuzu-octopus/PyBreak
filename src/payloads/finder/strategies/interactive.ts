@@ -52,6 +52,13 @@ export class InteractiveStrategy implements SolverStrategy {
       technique: 'Interactive: help(modules) pager escape',
     }));
 
+    // code.interact() — opens a full interactive Python console directly,
+    // bypassing the pager/pdb step. Shorter and more natural than help().
+    results.push(chainToResult({
+      payload: "__import__('code').interact()",
+      technique: 'Interactive: code.interact() REPL',
+    }));
+
     return results;
   }
 }

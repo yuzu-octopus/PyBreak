@@ -288,4 +288,21 @@ export const shellGadgets: Gadget[] = [
       return true;
     },
   },
+  // ── Environment variable reading ──────────────────────────────────────
+  {
+    id: 'environ_get_os_module',
+    description: 'os.environ.get(key) — read env var via os module',
+    produces: 'read_env',
+    requires: { os: 'os_module' },
+    template: "{os}.environ.get({userCode})",
+    priority: 0,
+  },
+  {
+    id: 'environ_get_one_liner',
+    description: "builtins['__import__']('os').environ.get(key) — read env var self-contained",
+    produces: 'read_env',
+    requires: { builtins: 'builtins' },
+    template: "{builtins}['__import__']('os').environ.get({userCode})",
+    priority: 2,
+  },
 ];

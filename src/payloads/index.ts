@@ -107,7 +107,7 @@ export function generateAll(
         eval: 'execute',
         bare: 'execute',
         read_file: 'file_read',
-        read_env: 'shell',
+        read_env: 'read_env',
       };
       const goalType = goalTypeMap[options?.executionContext ?? 'exec'] ?? 'execute';
 
@@ -179,6 +179,54 @@ export function generateAll(
     } catch {
       // Invalid regex — skip filtering
     }
+  }
+
+  // Step 5b: Boolean limitation post-filter (catches results that individual generators may have missed).
+  // Any result with a known bypass technique in its name is exempt from ALL
+  // boolean post-filters — these are explicitly produced by generators or the
+  // technique applier to handle constraints and should not be removed by
+  // unrelated filters (e.g., a TabReplace variant with quotes from noSpaces
+  // should survive the noQuotes filter).
+  const knownTechniques = [
+    'TabReplace', 'noSpaces',
+    'ChrJoin', 'noQuotes',
+    'BracketEscape', 'noBrackets',
+    'DotEscape', 'noDots',
+    'Fullwidth', 'noLetters',
+    'BoolArith', 'noDigits',
+  ];
+  const hasKnownTechnique = (r: { technique: string }): boolean =>
+    knownTechniques.some(t => r.technique.includes(t));
+
+  if (limitations.noSpaces) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !r.payload.includes(' ')
+    );
+  }
+  if (limitations.noQuotes) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !(r.payload.includes("'") || r.payload.includes('"'))
+    );
+  }
+  if (limitations.noBrackets) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !(r.payload.includes('[') || r.payload.includes(']'))
+    );
+  }
+  if (limitations.noDots) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !r.payload.includes('.')
+    );
+  }
+  if (limitations.noLetters) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !/[a-zA-Z]/.test(r.payload)
+    );
+  }
+  if (limitations.noDigits) {
+    filtered = filtered.filter(r =>
+      hasKnownTechnique(r) || !/\d/.test(r.payload)
+    );
   }
 
   // Step 6: Dedup by payload string, preserving insertion order

@@ -6,7 +6,6 @@ export interface Gadget {
   produces: string;
   requires: Record<string, string>;
   template: string;
-  variants?: string[];
   priority: number;
   minPython?: string;
   maxPython?: string;

@@ -76,7 +76,7 @@ export function getAvailableTechniques(limitations: LimitationState): Technique[
   if (limitations.noDots) {
     techniques.push({
       name: 'DotEscape',
-      apply: (s: string) => s.replace(/(?<!\d)\.([a-zA-Z_]\w*)/g, "['$1']"),
+      apply: (s: string) => s.replace(/(?<!\d)\.([a-zA-Z_]\w*)/g, ".__getattribute__('$1')"),
       isApplicable: (l: LimitationState) => l.noDots,
     });
   }
@@ -104,9 +104,16 @@ export function getAvailableTechniques(limitations: LimitationState): Technique[
         const sorted = [...limitations.keywordBlacklist].sort((a, b) => b.length - a.length);
         const escaped = sorted.map((kw) => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
         const re = new RegExp(`(${escaped.join('|')})`, 'g');
-        return s.replace(re, (match) => {
-          const mid = Math.ceil(match.length / 2);
-          return `${match.slice(0, mid)}'+'${match.slice(mid)}`;
+        return s.replace(re, (match: string, offset: number) => {
+          const before = s.slice(0, offset);
+          const singleQuotes = (before.match(/'/g) || []).length;
+          const doubleQuotes = (before.match(/"/g) || []).length;
+          const inString = singleQuotes % 2 === 1 || doubleQuotes % 2 === 1;
+          if (inString) {
+            const mid = Math.ceil(match.length / 2);
+            return `${match.slice(0, mid)}'+'${match.slice(mid)}`;
+          }
+          return match.split('').map((c) => `chr(${c.charCodeAt(0)})`).join('+');
         });
       },
       isApplicable: (l: LimitationState) => l.keywordBlacklist.length > 0,
@@ -151,6 +158,34 @@ export function applyTechniquesToChain(
       technique: `${technique.name} + ${chain.technique}`,
       length: transformed.length,
     });
+  }
+
+  // When multiple inline constraints are active, produce combined variants
+  // by stacking compatible techniques sequentially. This ensures variants
+  // satisfy all active constraints (e.g., TabReplace+ChrJoin for noSpaces+noQuotes).
+  // Only inline transforms are stacked (TabReplace through KwSplit), not wrappers
+  // (Base64/Hex) which would nest exec() calls.
+  if (techniques.length >= 2) {
+    // Collect only inline techniques (non-wrapper)
+    const inlineTechs = techniques.filter(t =>
+      t.name !== 'Base64' && t.name !== 'Hex',
+    );
+    if (inlineTechs.length >= 2) {
+      // Try pairwise stacking
+      for (let i = 0; i < inlineTechs.length; i++) {
+        for (let j = i + 1; j < inlineTechs.length; j++) {
+          const stacked = inlineTechs[j].apply(inlineTechs[i].apply(chain.payload));
+          if (stacked !== chain.payload) {
+            results.push({
+              ...chain,
+              payload: stacked,
+              technique: `${inlineTechs[i].name}+${inlineTechs[j].name} + ${chain.technique}`,
+              length: stacked.length,
+            });
+          }
+        }
+      }
+    }
   }
 
   return results;
