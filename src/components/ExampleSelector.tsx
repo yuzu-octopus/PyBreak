@@ -23,7 +23,7 @@ export function ExampleSelector({ onSelect }: ExampleSelectorProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
 
@@ -41,7 +41,7 @@ export function ExampleSelector({ onSelect }: ExampleSelectorProps) {
       <Button
         variant="outlined"
         size="small"
-        onClick={handleClick}
+        onClick={handleOpenMenu}
         startIcon={<FolderOpenIcon />}
         endIcon={<ArrowDropDownIcon />}
         sx={{
@@ -71,9 +71,9 @@ export function ExampleSelector({ onSelect }: ExampleSelectorProps) {
           },
         }}
       >
-        {examples.map((ex, i) => (
+        {examples.map((ex) => (
           <MenuItem
-            key={i}
+            key={ex.label}
             onClick={() => handleSelect(ex.code)}
             sx={{
               fontFamily: "'JetBrains Mono', monospace",

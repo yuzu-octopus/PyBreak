@@ -2,21 +2,6 @@ import type { LimitationState } from '../../types/index';
 import type { ChainResult, Technique } from './types';
 import { utf8ToBase64 } from '../../utils/base64';
 
-/** @deprecated Use applyTechniquesToChain instead — this function only handles noSpaces and noQuotes and is not called from the main pipeline. */
-export function applyTechniques(payload: string, limitations: LimitationState): string {
-  let result = payload;
-
-  if (limitations.noSpaces) {
-    result = result.replace(/ /g, '\t');
-  }
-
-  if (limitations.noQuotes) {
-    result = replaceStringLiterals(result);
-  }
-
-  return result;
-}
-
 function replaceStringLiterals(payload: string): string {
   let result = payload.replace(/'([^']*)'/g, (_match: string, s: string) => {
     if (s.length === 0) return "''";
@@ -47,7 +32,7 @@ function buildDigit(d: number): string {
   return '-~'.repeat(d) + '([]<[])';
 }
 
-export function getAvailableTechniques(limitations: LimitationState): Technique[] {
+function getAvailableTechniques(limitations: LimitationState): Technique[] {
   const techniques: Technique[] = [];
 
   if (limitations.noSpaces) {
@@ -102,7 +87,7 @@ export function getAvailableTechniques(limitations: LimitationState): Technique[
     techniques.push({
       name: 'KwSplit',
       apply: (s: string) => {
-        const sorted = [...limitations.keywordBlacklist].sort((a, b) => b.length - a.length);
+        const sorted = limitations.keywordBlacklist.toSorted((a, b) => b.length - a.length);
         const escaped = sorted.map((kw) => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
         const re = new RegExp(`(${escaped.join('|')})`, 'g');
         return s.replace(re, (match: string, offset: number) => {
@@ -146,7 +131,7 @@ export function getAvailableTechniques(limitations: LimitationState): Technique[
  * Return ALL techniques regardless of active limitations.
  * Used in extensive mode to maximize obfuscation layers.
  */
-export function getAllTechniques(_limitations: LimitationState): Technique[] {
+function getAllTechniques(_limitations: LimitationState): Technique[] {
   // All techniques, always active for extensive mode
   return [
     {

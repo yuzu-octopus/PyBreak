@@ -9,7 +9,7 @@ import { fileGadgets } from './file';
 import { shellGadgets } from './shell';
 
 /** Combined flat list of all built-in gadgets. */
-export const allGadgets: Gadget[] = [
+const allGadgets: Gadget[] = [
   ...rootGadgets,
   ...classGadgets,
   ...builtinsGadgets,

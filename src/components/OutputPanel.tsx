@@ -95,7 +95,7 @@ export function OutputPanel() {
             <Box sx={{ maxHeight: 200, overflow: 'auto', mt: 0.5 }}>
               {state.generatorLog.map((entry, i) => (
                 <Typography
-                  key={i}
+                  key={`${entry.category}-${entry.generator}-${i}`}
                   sx={{
                     fontSize: 11,
                     fontFamily: "'JetBrains Mono', monospace",

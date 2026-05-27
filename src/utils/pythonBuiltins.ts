@@ -3,7 +3,7 @@
  * These become unavailable when __builtins__ is set to None or {} in a pyjail.
  * Does NOT include True, False, None (keywords/reserved in Python 3, not in builtins dict).
  */
-export const PYTHON_BUILTINS: string[] = [
+const PYTHON_BUILTINS: string[] = [
   'abs', 'all', 'any', 'ascii', 'bin', 'bool', 'breakpoint', 'bytearray', 'bytes',
   'callable', 'chr', 'classmethod', 'compile', 'complex', 'copyright',
   'credits', 'delattr', 'dict', 'dir', 'divmod', 'enumerate', 'eval',
@@ -17,7 +17,7 @@ export const PYTHON_BUILTINS: string[] = [
 ];
 
 /** Regex that matches bare calls to Python builtins (not method calls or strings). */
-export const BUILTIN_CALL_RE: RegExp = (() => {
+const BUILTIN_CALL_RE: RegExp = (() => {
   const escaped = PYTHON_BUILTINS.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   // Negative lookbehind: not preceded by . \w ' "
   // Followed by optional whitespace and ( — meaning it's a function call

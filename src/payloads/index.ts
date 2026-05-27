@@ -10,7 +10,7 @@ import { hasBuiltinCalls } from '../utils/pythonBuiltins';
 import { TECHNIQUE_NAMES } from './finder/techniqueApplier';
 import { normalizePythonCode } from '../utils/normalizePythonCode';
 
-export const generators: PayloadGenerator[] = [
+const generators: PayloadGenerator[] = [
   ...encodingGenerators,
   ...bypassGenerators,
   ...compositeGenerators,
@@ -44,6 +44,7 @@ export function generateAll(
   const rawResults: PayloadResult[] = [];
 
   const enabledCategories = options?.enabledGenerators ?? [...GENERATOR_CATEGORIES];
+  const enabledCategorySet = new Set(enabledCategories);
   const generatorOptions = {
     target: options?.target ?? '',
     executionContext: options?.executionContext ?? 'exec',
@@ -51,7 +52,7 @@ export function generateAll(
 
   // Step 1: Run all generators that are in enabled categories
   for (const generator of generators) {
-    if (!enabledCategories.includes(generator.category)) {
+    if (!enabledCategorySet.has(generator.category)) {
       log.push({
         category: generator.category,
         generator: generator.name,

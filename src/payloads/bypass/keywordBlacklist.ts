@@ -26,7 +26,7 @@ function generate(code: string, limitations: LimitationState, _options?: Generat
 
   // Sort longer keywords first so a partial-substring match doesn't
   // consume part of a longer keyword.
-  const sorted = [...limitations.keywordBlacklist].sort((a, b) => b.length - a.length);
+  const sorted = limitations.keywordBlacklist.toSorted((a, b) => b.length - a.length);
   const escaped = sorted.map((kw) => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = new RegExp(`(${escaped.join('|')})`, 'g');
 

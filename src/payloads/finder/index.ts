@@ -15,7 +15,7 @@ export { GadgetRegistry } from './registry';
 export { ChainResolver } from './resolver';
 
 // Re-export existing functions
-export { getAvailableTechniques, applyTechniquesToChain } from './techniqueApplier';
+export { applyTechniquesToChain } from './techniqueApplier';
 export { registerAllGadgets } from './gadgets/index';
 
 // Re-export existing types

@@ -14,6 +14,15 @@ import { ReferencesPanel } from './components/ReferencesPanel';
 import { useDragResize } from './hooks/useDragResize';
 import { useAppContext } from './hooks/useAppContext';
 
+function CenterPanel({ viewMode }: { viewMode: string }) {
+  switch (viewMode) {
+    case 'settings': return <SettingsPanel />;
+    case 'how-to-use': return <HowToUsePanel />;
+    case 'references': return <ReferencesPanel />;
+    default: return <InputPanel />;
+  }
+}
+
 function AppShell() {
   const { size: leftWidth, onMouseDown } = useDragResize({
     axis: 'horizontal',
@@ -25,15 +34,6 @@ function AppShell() {
 
   const { state, clearNotification } = useAppContext();
   const isResizableLeft = state.viewMode === 'generator' || state.viewMode === 'settings';
-
-  function renderCenter() {
-    switch (state.viewMode) {
-      case 'settings': return <SettingsPanel />;
-      case 'how-to-use': return <HowToUsePanel />;
-      case 'references': return <ReferencesPanel />;
-      default: return <InputPanel />;
-    }
-  }
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', bgcolor: draculaColors.background }}>
@@ -49,7 +49,7 @@ function AppShell() {
               borderRight: isResizableLeft ? `1px solid ${draculaColors.currentLine}` : 'none',
             }}
           >
-            {renderCenter()}
+            <CenterPanel viewMode={state.viewMode} />
           </Box>
           {isResizableLeft && (
             <Box
